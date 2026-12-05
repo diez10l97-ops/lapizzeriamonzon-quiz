@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encuentra tu pizza · La Pizzería Monzón</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:680px;margin:auto;padding:20px}
+.card{background:#1b1b1f;border:1px solid #3a3a43;border-radius:22px;padding:20px}
+.choice,.primary{width:100%;padding:14px;margin:6px 0;border-radius:14px;font-size:16px}
+.choice{background:#242429;color:#fff;border:1px solid #444;text-align:left}
+.primary{background:#e12b2b;color:#fff;border:0;font-weight:700}
+.muted{color:#bbb}.pizza{border:1px solid #444;border-radius:14px;padding:14px;margin-top:10px;background:#242429}
+.main{border:2px solid #e12b2b}.ingredients{color:#bbb;font-size:14px;margin-top:6px;line-height:1.45}
+.track{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:16px 0}.fill{height:100%;background:#e12b2b}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<div style="display:flex;justify-content:space-between;gap:12px"><div><b>LA PIZZERÍA MONZÓN 🍕</b><div class="muted" style="font-size:13px">Descubre qué pizza encaja contigo</div></div><div id="step" class="muted"></div></div>
+<div class="track"><div id="fill" class="fill"></div></div>
+<div id="screen"></div>
+</div></div>
+<script>
+const traits=['intensidad','originalidad','carne','queso','quesoFuerte','vegetales','setas','mar','cremosidad','dulce','picante','carga','gourmet'];
+const pizzas={
+'Americana':{s:[3,2,4,1,0,0,0,0,2,0,0,3,3],i:'Tomate, mozzarella, beicon, jamón york y huevo'},
+'4 Quesos':{s:[4,2,0,5,4,0,0,0,5,0,0,3,3],i:'Tomate, mozzarella, provolone, gorgonzola y parmesano'},
+'Barbacoa':{s:[4,2,4,1,0,0,0,0,3,2,0,3,3],i:'Tomate, mozzarella, frankfurt, beicon y salsa barbacoa'},
+'Carbonara':{s:[3,2,3,4,1,0,0,0,5,0,0,3,3],i:'Mozzarella, carbonara, beicon y parmesano'},
+'Margarita':{s:[1,0,0,2,0,0,0,0,2,0,0,1,1],i:'Tomate, mozzarella y albahaca fresca'},
+'Jamón':{s:[2,0,3,2,0,0,0,0,2,0,0,2,1],i:'Tomate, mozzarella, jamón york y provolone'},
+'Beicon':{s:[3,0,3,2,0,0,0,0,2,0,0,2,1],i:'Tomate, mozzarella, beicon y provolone'},
+'Regina':{s:[2,1,2,1,0,0,3,0,2,0,0,3,2],i:'Tomate, mozzarella, jamón york y champiñones'},
+'Tropical':{s:[3,3,2,1,0,0,0,0,2,4,0,3,2],i:'Tomate, mozzarella, piña y jamón york'},
+'Sofía':{s:[3,1,0,2,0,2,0,5,2,0,0,3,2],i:'Tomate, mozzarella, atún y cebolla'},
+'Vegetariana':{s:[3,2,0,2,0,5,0,0,2,0,0,4,2],i:'Tomate, mozzarella, mezcla de vegetales y olivas negras'},
+'4 Stagioni':{s:[3,2,2,2,0,3,1,2,2,0,0,4,3],i:'Tomate, mozzarella, champiñones, jamón york, atún y alcachofas'},
+'Monzón':{s:[4,3,4,2,0,0,4,0,2,0,0,3,4],i:'Tomate, mozzarella, longaniza y ceps'},
+'Marquigiana':{s:[4,3,4,3,1,1,0,0,3,1,0,4,4],i:'Tomate, mozzarella, longaniza, cebolla y queso de cabra'},
+'Diávola':{s:[5,4,4,3,3,0,0,0,3,0,4,3,3],i:'Tomate, mozzarella, chorizo picante y gorgonzola'},
+'Trufa':{s:[4,5,0,4,3,0,5,0,4,0,0,3,4],i:'Tomate, mozzarella, queso scamorza ahumada y crema de trufa negra'},
+'Burguer':{s:[4,4,5,3,1,2,0,0,3,1,0,5,4],i:'Tomate, mozzarella, cebolla caramelizada, tomates cherry, burguer 100% vacuno y queso manchego'},
+'Ibérica':{s:[4,4,4,3,1,2,0,0,2,0,0,4,4],i:'Tomate, mozzarella, jamón ibérico, parmesano y rúcula'},
+'Bianca':{s:[4,5,0,5,4,0,0,0,5,5,0,4,4],i:'Surtido de quesos con mermelada de arándanos'},
+'Tartufata':{s:[4,5,0,3,2,2,5,0,5,0,0,4,4],i:'Mozzarella, crema de trufa, nata, champiñones, huevo y parmesano'},
+'Calabresa':{s:[5,4,4,4,2,0,0,0,4,5,0,4,5],i:'Mozzarella, sobrasada, queso de cabra y miel'},
+'Toscana':{s:[5,4,4,4,2,1,3,0,4,2,0,5,5],i:'Tomate, mozzarella, longaniza, queso de cabra, ceps, cebolla caramelizada y parmesano'},
+'Suprema':{s:[5,5,5,4,2,1,0,0,5,2,0,5,5],i:'Tomate, mozzarella, burguer 100% vacuno, beicon, cebolla caramelizada, queso de cabra y salsa BBQ'},
+'Sette Formaggi':{s:[5,4,0,5,5,0,0,0,5,0,0,5,5],i:'Tomate, mozzarella, provolone, gorgonzola, brie, queso de cabra, scamorza ahumada y parmesano'},
+'Inferno':{s:[5,5,5,3,3,1,0,0,3,1,5,5,5],i:'Tomate, mozzarella, chorizo picante, longaniza, gorgonzola, tomates cherry, cebolla caramelizada y aceite picante'}
+};
+const questions=[
+{q:'¿Qué tipo de sabor te apetece?',o:[['Suave',{intensidad:1,originalidad:1}],['Equilibrado',{intensidad:3,originalidad:2}],['Intenso',{intensidad:5,originalidad:3}],['Diferente',{originalidad:5,intensidad:3}]]},
+{q:'¿Qué te apetece más que tenga la pizza?',o:[['Carne / embutidos',{carne:5}],['Quesos',{queso:5}],['Vegetales o setas',{vegetales:4,setas:4}],['Atún / sabores marinos',{mar:5}],['Me da igual',{}]]},
+{q:'¿Qué estilo de pizza te apetece?',o:[['Clásica',{originalidad:1,gourmet:1}],['Cremosa / golosa',{cremosidad:5}],['Gourmet / especial',{gourmet:5,originalidad:4}],['Con contrastes de sabor',{originalidad:4,dulce:3}]]},
+{q:'¿Cómo la quieres de cargada?',o:[['Pocos ingredientes',{carga:1}],['Normal',{carga:3}],['Bastante completa',{carga:5}],['Me da igual',{}]]},
+{q:'¿Hay algún toque que te apetezca especialmente?',o:[['Picante',{picante:5}],['Dulce-salado',{dulce:5}],['Setas / trufa',{setas:5}],['Quesos fuertes',{quesoFuerte:5}],['Ninguno',{}]]}
+];
+let idx=0,target={};const screen=document.getElementById('screen'),step=document.getElementById('step'),fill=document.getElementById('fill');
+function btn(t,fn,primary=false){const b=document.createElement('button');b.type='button';b.className=primary?'primary':'choice';b.textContent=t;b.onclick=fn;return b}
+function render(){step.textContent=`${idx+1}/5`;fill.style.width=`${idx/5*100}%`;screen.innerHTML='';const q=questions[idx];screen.innerHTML=`<h2>${q.q}</h2><p class="muted">Elige la opción que más se acerque a lo que te apetece hoy.</p>`;q.o.forEach(([l,w])=>screen.appendChild(btn(l,()=>{Object.assign(target,w);idx++;idx<5?render():result()})))}
+function score(vals){let total=0,w=0;traits.forEach((t,i)=>{if(target[t]!==undefined){total+=5-Math.abs(vals[i]-target[t]);w+=5}});return w?total/w:0}
+function card(name,main=false){const d=document.createElement('div');d.className='pizza'+(main?' main':'');d.innerHTML=`<strong>${name}</strong><div class="ingredients">${pizzas[name].i}</div>`;return d}
+function result(){step.textContent='Resultado';fill.style.width='100%';const rank=Object.entries(pizzas).map(([n,p])=>({n,s:score(p.s)})).sort((a,b)=>b.s-a.s);screen.innerHTML='<div style="font-size:12px;color:#ffcc72;font-weight:800">TU PIZZA IDEAL</div><h1>'+rank[0].n+'</h1><p class="muted">Esta es la que mejor encaja con tus respuestas.</p>';screen.appendChild(card(rank[0].n,true));const more=btn('Ver 3 recomendaciones más',()=>{},true);screen.appendChild(more);const box=document.createElement('div');box.hidden=true;rank.slice(1,4).forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);more.onclick=()=>{box.hidden=!box.hidden;more.textContent=box.hidden?'Ver 3 recomendaciones más':'Ocultar recomendaciones'};screen.appendChild(btn('Volver a probar',()=>{idx=0;target={};render()}))}
+render();
+</script>
+</body></html>
