@@ -34,6 +34,42 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
   .pizza-photo{max-height:300px}
 }
 .track{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:16px 0}.fill{height:100%;background:#e12b2b}
+
+
+/* ===== Pizza Games v2 ===== */
+.home-grid,.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.home-card,.game-card{background:#242429;border:1px solid #444;border-radius:18px;padding:17px;color:#fff;text-align:left;cursor:pointer}
+.home-card strong,.game-card strong{display:block;font-size:17px;margin:6px 0}
+.home-card span,.game-card span{display:block;color:#bbb;font-size:13px;line-height:1.4}
+.home-icon,.game-icon{font-size:30px}
+.pg-title{font-size:25px;font-weight:900;margin:6px 0 8px}
+.pg-box{background:#242429;border:1px solid #444;border-radius:17px;padding:15px;margin:12px 0;line-height:1.45}
+.pg-choice,.pg-primary,.pg-secondary{width:100%;padding:13px 14px;margin:6px 0;border-radius:14px;font-size:15px;font-weight:750}
+.pg-choice{background:#242429;color:#fff;border:1px solid #444;text-align:left}
+.pg-primary{background:#e12b2b;color:#fff;border:0;text-align:center}
+.pg-secondary{background:#242429;color:#fff;border:1px solid #555;text-align:center}
+.pg-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pg-chip{border:1px solid #555;background:#242429;color:#fff;border-radius:999px;padding:9px 12px;font-size:13px}
+.pg-chip.sel{outline:2px solid #e12b2b}
+.pg-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pg-stats>div{background:#242429;border:1px solid #444;border-radius:14px;padding:12px;text-align:center}
+.pg-stats strong{font-size:22px}
+.pg-good{outline:2px solid #41b883}
+.pg-bad{outline:2px solid #d9534f}
+.pg-progress{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:12px 0}
+.pg-progress>div{height:100%;background:#e12b2b}
+.pg-mini{font-size:12px;color:#ffcc72;font-weight:800;letter-spacing:.5px}
+.pg-center{text-align:center}
+.pg-big{font-size:46px;font-weight:900}
+.pg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg-scoreline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.pg-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:999px;background:#2c2c32;font-weight:800}
+.pg-timer{font-size:30px;font-weight:900;text-align:center;margin:8px 0}
+@media(max-width:520px){
+  .home-grid,.games-grid,.pg-two{grid-template-columns:1fr}
+  .game-card{min-height:0}
+}
+
 </style>
 </head>
 <body>
@@ -90,7 +126,284 @@ function score(vals){let total=0,w=0;traits.forEach((t,i)=>{if(target[t]!==undef
 function card(name,main=false){const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');const photo=document.createElement('img');photo.className='pizza-photo';photo.src=p.img;photo.alt='Pizza '+name;photo.loading='lazy';const info=document.createElement('div');info.innerHTML=`<strong>${name}</strong><div class="ingredients">${p.i}</div>`;d.appendChild(photo);d.appendChild(info);return d}
 function result(){step.textContent='Resultado';fill.style.width='100%';const rank=Object.entries(pizzas).map(([n,p])=>({n,s:score(p.s)})).sort((a,b)=>b.s-a.s);trackEvent('quiz_complete',{pizza:rank[0].n});
 const pizzaEvent='pizza_'+rank[0].n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-trackEvent(pizzaEvent);screen.innerHTML='<div style="font-size:12px;color:#ffcc72;font-weight:800">TU PIZZA IDEAL</div><h1>'+rank[0].n+'</h1><p class="muted">Esta es la que mejor encaja con tus respuestas.</p>';screen.appendChild(card(rank[0].n,true));const more=btn('Ver 3 recomendaciones más',()=>{},true);screen.appendChild(more);const box=document.createElement('div');box.hidden=true;rank.slice(1,4).forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:rank[0].n});more.textContent=box.hidden?'Ver 3 recomendaciones más':'Ocultar recomendaciones'};screen.appendChild(btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:rank[0].n});idx=0;target={};render()}));const review=document.createElement('a');review.href='https://g.page/r/CRaHslLjK1-MEBE/review';review.target='_blank';review.rel='noopener noreferrer';review.className='primary';review.style.display='flex';review.style.width='100%';review.style.boxSizing='border-box';review.style.flexDirection='column';review.style.alignItems='center';review.style.justifyContent='center';review.style.gap='6px';review.style.textAlign='center';review.style.textDecoration='none';review.style.marginTop='10px';review.innerHTML='<span>Déjanos una reseña en Google</span><span style="font-size:24px;letter-spacing:4px;line-height:1">⭐⭐⭐⭐⭐</span>';review.addEventListener('click',()=>trackEvent('review_click',{pizza:rank[0].n}));screen.appendChild(review)}
-render();
+trackEvent(pizzaEvent);screen.innerHTML='<div style="font-size:12px;color:#ffcc72;font-weight:800">TU PIZZA IDEAL</div><h1>'+rank[0].n+'</h1><p class="muted">Esta es la que mejor encaja con tus respuestas.</p>';screen.appendChild(card(rank[0].n,true));const more=btn('Ver 3 recomendaciones más',()=>{},true);screen.appendChild(more);const box=document.createElement('div');box.hidden=true;rank.slice(1,4).forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:rank[0].n});more.textContent=box.hidden?'Ver 3 recomendaciones más':'Ocultar recomendaciones'};screen.appendChild(btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:rank[0].n});idx=0;target={};render()}));const order=document.createElement('a');
+  order.href='https://www.lapizzeriamonzon.com';
+  order.target='_blank'; order.rel='noopener noreferrer';
+  order.className='primary';
+  order.style.display='flex';
+  order.style.width='100%';
+  order.style.boxSizing='border-box';
+  order.style.alignItems='center';
+  order.style.justifyContent='center';
+  order.style.textAlign='center';
+  order.style.textDecoration='none';
+  order.style.marginTop='10px';
+  order.innerHTML='<span>Pídela en <strong>www.lapizzeriamonzon.com</strong></span>';
+  order.addEventListener('click',()=>trackEvent('order_web_click',{pizza:rank[0].n}));
+  screen.appendChild(order);
+  const review=document.createElement('a');review.href='https://g.page/r/CRaHslLjK1-MEBE/review';review.target='_blank';review.rel='noopener noreferrer';review.className='primary';review.style.display='flex';review.style.width='100%';review.style.boxSizing='border-box';review.style.flexDirection='column';review.style.alignItems='center';review.style.justifyContent='center';review.style.gap='6px';review.style.textAlign='center';review.style.textDecoration='none';review.style.marginTop='10px';review.innerHTML='<span>Déjanos una reseña en Google</span><span style="font-size:24px;letter-spacing:4px;line-height:1">⭐⭐⭐⭐⭐</span>';review.addEventListener('click',()=>trackEvent('review_click',{pizza:rank[0].n}));screen.appendChild(review)}
+
+
+
+/* ===== MAIN HOME + 5 LONG-FORM PIZZA GAMES ===== */
+const originalQuizRender = render;
+function pgSetTop(sub, stepText='', pct=0){
+  const subtitleEl=document.querySelector('header .muted');
+  if(subtitleEl) subtitleEl.textContent=sub;
+  step.textContent=stepText;
+  fill.style.width=pct+'%';
+}
+function pgBtn(text,fn,kind='choice'){
+  const b=document.createElement('button');
+  b.type='button';
+  b.className=kind==='primary'?'pg-primary':kind==='secondary'?'pg-secondary':'pg-choice';
+  b.textContent=text;
+  b.addEventListener('click',fn);
+  return b;
+}
+function showMainHome(){
+  pgSetTop('Elige tu experiencia','',0);
+  screen.innerHTML=`
+    <div class="pg-mini">LA PIZZERÍA MONZÓN</div>
+    <h1 style="margin-bottom:6px">¿Qué te apetece hacer?</h1>
+    <p class="muted">Descubre tu pizza ideal o entra en Pizza Games.</p>
+    <div class="home-grid">
+      <button type="button" class="home-card" id="homeQuizV2">
+        <div class="home-icon">🍕</div>
+        <strong>¿Qué pizza eres?</strong>
+        <span>El quiz de 5 preguntas que ya tienes.</span>
+      </button>
+      <button type="button" class="home-card" id="homeGamesV2">
+        <div class="home-icon">🎮</div>
+        <strong>Pizza Games</strong>
+        <span>5 juegos largos con varias rondas.</span>
+      </button>
+    </div>`;
+  document.getElementById('homeQuizV2').addEventListener('click',()=>{
+    idx=0; target={}; trackEvent('quiz_mode_open'); originalQuizRender();
+  });
+  document.getElementById('homeGamesV2').addEventListener('click',showGamesMenu);
+}
+
+const PG_ING=['Mozzarella','Tomate','Pepperoni','Jamón','Champiñón','Piña','Gorgonzola','Cebolla','Rúcula','Trufa','Miel','Atún','Aceitunas','Bacon','Jalapeño','Parmesano','Queso de cabra','Sobrasada'];
+let pgGlobalScore=0;
+
+function pgAddScore(v,eventName='pizza_game_points'){
+  const n=Math.max(0,Math.round(v||0));
+  pgGlobalScore+=n;
+  trackEvent(eventName,{points:n,total:pgGlobalScore});
+}
+function showGamesMenu(){
+  pgSetTop('Pizza Games',`${pgGlobalScore} pts`,0);
+  trackEvent('pizza_games_open');
+  const games=[
+    ['👨‍🍳','Pizzaiolo Challenge','5 clientes · construir pizzas · duelo IA'],
+    ['🧠','Pizza Master Quiz','12 pruebas · pistas · cultura · precios'],
+    ['🎰','Pizza Chaos','8 rondas · restricciones · decisiones locas'],
+    ['🏆','Supervivencia Pizzaiolo','3 vidas · dificultad creciente'],
+    ['🥳','Pizza Party','10 dilemas · perfil pizzero']
+  ];
+  screen.innerHTML=`<div class="pg-mini">5 JUEGOS COMPLETOS</div><div class="pg-title">Pizza Games 🎮</div>
+    <p class="muted">Ahora cada juego dura varias rondas y tiene su propio final.</p><div class="games-grid" id="gamesGrid"></div>`;
+  const g=document.getElementById('gamesGrid');
+  games.forEach((x,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='game-card';
+    b.innerHTML=`<div class="game-icon">${x[0]}</div><strong>${x[1]}</strong><span>${x[2]}</span>`;
+    b.addEventListener('click',()=>[pizzaioloChallenge,pizzaMasterQuiz,pizzaChaos,survivalPizzaiolo,pizzaParty][i]());
+    g.appendChild(b);
+  });
+  screen.appendChild(pgBtn('Volver al inicio',showMainHome,'secondary'));
+}
+function pgEnd(title,score,max,detail=''){
+  pgAddScore(score,'pizza_game_complete');
+  const pct=max?Math.round(score/max*100):0;
+  let rank='Aprendiz';
+  if(pct>=90)rank='Leyenda Pizzaiola';
+  else if(pct>=75)rank='Maestro Pizzaiolo';
+  else if(pct>=55)rank='Pizzaiolo Pro';
+  screen.innerHTML=`<div class="pg-center"><div class="pg-mini">RESULTADO FINAL</div><div class="pg-big">${score}</div>
+    <div class="muted">de ${max} puntos</div><h2>${rank}</h2>${detail?`<p class="muted">${detail}</p>`:''}</div>`;
+  screen.appendChild(pgBtn('Jugar otra vez',()=>{},'secondary'));
+  const replay=screen.lastElementChild;
+  replay.onclick=()=>{ const t=title; if(t.includes('Challenge'))pizzaioloChallenge(); else if(t.includes('Master'))pizzaMasterQuiz(); else if(t.includes('Chaos'))pizzaChaos(); else if(t.includes('Supervivencia'))survivalPizzaiolo(); else pizzaParty(); };
+  screen.appendChild(pgBtn('Volver a Pizza Games',showGamesMenu,'primary'));
+}
+
+/* 1) PIZZAIOLO CHALLENGE */
+function pizzaioloChallenge(){
+  trackEvent('pizzaiolo_challenge_start');
+  const clients=[
+    {name:'Marta',emoji:'🍄',text:'Quiero algo gourmet, con setas, cremoso y sin carne.',must:['Trufa','Champiñón'],avoid:['Bacon','Jamón','Pepperoni'],max:5},
+    {name:'Dani',emoji:'🔥',text:'Quiero carne, picante y bastante completa.',must:['Jalapeño'],meat:true,max:5},
+    {name:'Lucía',emoji:'🍯',text:'Quiero un contraste dulce-salado y queso potente.',must:['Miel','Gorgonzola'],max:5},
+    {name:'Álex',emoji:'🧀',text:'Quiero una pizza muy quesera, sin tomate y máximo 4 ingredientes.',must:['Mozzarella','Parmesano'],avoid:['Tomate'],max:4},
+    {name:'Nora',emoji:'🌿',text:'Quiero vegetal, fresca y sin carne. Algo ligero.',must:['Rúcula'],avoid:['Bacon','Jamón','Pepperoni'],max:4}
+  ];
+  let round=0,total=0;
+  function playClient(){
+    if(round>=clients.length){pgEnd('Pizzaiolo Challenge',total,500,'Has atendido a 5 clientes con exigencias distintas.');return}
+    const c=clients[round], picked=[];
+    pgSetTop('Pizzaiolo Challenge',`${round+1}/5`,round/5*100);
+    screen.innerHTML=`<div class="pg-mini">CLIENTE ${round+1}</div><div class="pg-title">${c.emoji} ${c.name}</div>
+      <div class="pg-box">“${c.text}”</div><div id="pcChips" class="pg-row"></div>
+      <button id="pcServe" class="pg-primary">Servir pizza</button>`;
+    const box=document.getElementById('pcChips');
+    PG_ING.forEach(x=>{
+      const b=document.createElement('button');b.type='button';b.className='pg-chip';b.textContent=x;
+      b.addEventListener('click',()=>{
+        if(picked.includes(x)){picked.splice(picked.indexOf(x),1);b.classList.remove('sel')}
+        else if(picked.length<6){picked.push(x);b.classList.add('sel')}
+      });
+      box.appendChild(b);
+    });
+    document.getElementById('pcServe').addEventListener('click',()=>{
+      let pts=20;
+      c.must.forEach(x=>{if(picked.includes(x))pts+=15});
+      if(c.avoid && !picked.some(x=>c.avoid.includes(x)))pts+=20;
+      if(c.meat && picked.some(x=>['Bacon','Jamón','Pepperoni','Sobrasada'].includes(x)))pts+=20;
+      if(picked.length>0 && picked.length<=c.max)pts+=15;
+      if(picked.includes('Mozzarella')||picked.includes('Queso de cabra')||picked.includes('Gorgonzola'))pts+=10;
+      pts=Math.min(100,pts); total+=pts;
+      trackEvent('pizzaiolo_client_result',{round:round+1,score:pts});
+      screen.innerHTML=`<div class="pg-title">Resultado del cliente</div><div class="pg-stats">
+        <div><strong>${pts}</strong><div class="muted">Puntos</div></div>
+        <div><strong>${picked.length}</strong><div class="muted">Ingredientes</div></div>
+        <div><strong>${pts>=80?'✅':'🟡'}</strong><div class="muted">Encaje</div></div></div>
+        <div class="pg-box">${pts>=90?'Perfecto. Has entendido al cliente.':pts>=70?'Buena pizza, aunque podía afinarse más.':'El cliente no está del todo convencido.'}</div>`;
+      screen.appendChild(pgBtn(round<clients.length-1?'Siguiente cliente':'Ver resultado final',()=>{round++;playClient()},'primary'));
+    });
+  } playClient();
+}
+
+/* 2) PIZZA MASTER QUIZ */
+function pizzaMasterQuiz(){
+  trackEvent('pizza_master_start');
+  const qs=[
+    {type:'ingredient',q:'Pista 1: soy un queso. Pista 2: tengo vetas azuladas.',o:['Gorgonzola','Mozzarella','Parmesano','Provolone'],c:0},
+    {type:'mystery',q:'Tomate + mozzarella + albahaca. ¿Qué pizza clásica es?',o:['Margarita','Carbonara','Barbacoa','4 Quesos'],c:0},
+    {type:'vf',q:'La pizza napolitana tradicional se cocina muy rápido a temperatura muy alta.',o:['Verdadero','Falso'],c:0},
+    {type:'world',q:'¿Qué ciudad se asocia especialmente con la pizza napolitana?',o:['Nápoles','Milán','Florencia','Roma'],c:0},
+    {type:'price',q:'Pizza gourmet con vacuno, beicon, cebolla caramelizada y queso de cabra. ¿Precio más plausible?',o:['6 €','9 €','13,50 €','22 €'],c:2},
+    {type:'ingredient',q:'Soy vegetal, verde y suelo añadirme fresca al final. ¿Quién soy?',o:['Rúcula','Pepperoni','Bacon','Atún'],c:0},
+    {type:'world',q:'¿Qué estilo es famoso por una base profunda y gruesa?',o:['Chicago deep-dish','Napolitana','Romana fina','Marinara'],c:0},
+    {type:'vf',q:'El gorgonzola es un queso italiano.',o:['Verdadero','Falso'],c:0},
+    {type:'mystery',q:'Trufa + nata + champiñones + parmesano. ¿Qué perfil describe mejor esta pizza?',o:['Gourmet y cremosa','Muy ligera','Marina','Dulce de postre'],c:0},
+    {type:'price',q:'Una pizza clásica con 3 ingredientes suele costar menos que una especial con 7 ingredientes.',o:['Verdadero','Falso'],c:0},
+    {type:'ingredient',q:'Doy dulzor y combino especialmente bien con queso de cabra. ¿Qué soy?',o:['Miel','Atún','Jalapeño','Aceituna'],c:0},
+    {type:'mystery',q:'Carne + picante + gorgonzola + aceite picante. ¿Qué perfil domina?',o:['Intenso y picante','Suave','Vegetariano','Marino'],c:0}
+  ];
+  let n=0,total=0,streak=0;
+  function next(){
+    if(n>=qs.length){pgEnd('Pizza Master Quiz',total,1200,`Mejor racha: sigue intentando superar tu puntuación.`);return}
+    const q=qs[n];
+    pgSetTop('Pizza Master Quiz',`${n+1}/12`,n/12*100);
+    screen.innerHTML=`<div class="pg-scoreline"><div class="pg-mini">${q.type.toUpperCase()}</div><span class="pg-badge">🔥 ${streak}</span></div>
+      <div class="pg-title">Pregunta ${n+1}</div><div class="pg-box">${q.q}</div><div id="pmOpts"></div>`;
+    const b=document.getElementById('pmOpts');
+    q.o.forEach((x,i)=>b.appendChild(pgBtn(x,()=>{
+      const ok=i===q.c; streak=ok?streak+1:0; const pts=ok?100+Math.min(40,(streak-1)*10):0; total+=pts;
+      trackEvent('pizza_master_answer',{round:n+1,correct:ok?1:0,points:pts});
+      n++;next();
+    })));
+  } next();
+}
+
+/* 3) PIZZA CHAOS */
+function pizzaChaos(){
+  trackEvent('pizza_chaos_start');
+  const rounds=[
+    {kind:'crime',title:'¿Pizza o crimen?',text:'Piña + jalapeño + miel + mozzarella',opts:['Pizza','Crimen'],c:0},
+    {kind:'rule',title:'Ruleta del caos',text:'Regla: sin queso',opts:['Tomate + jamón + rúcula','Mozzarella + jamón','4 Quesos','Carbonara'],c:0},
+    {kind:'rule',title:'Ruleta del caos',text:'Regla: solo 3 ingredientes',opts:['Tomate + mozzarella + albahaca','Tomate + mozzarella + jamón + bacon','7 quesos','Suprema completa'],c:0},
+    {kind:'crime',title:'¿Pizza o crimen?',text:'Atún + chocolate + plátano + gorgonzola',opts:['Pizza','Crimen'],c:1},
+    {kind:'rule',title:'Ruleta del caos',text:'Regla: debe llevar algo dulce',opts:['Sobrasada + cabra + miel','Atún + cebolla','Margarita','Diávola'],c:0},
+    {kind:'choice',title:'Salva la pizza',text:'Solo puedes quitar un ingrediente: pizza con mozzarella, trufa, miel, atún y parmesano.',opts:['Quitar atún','Quitar trufa','Quitar parmesano','Quitar mozzarella'],c:0},
+    {kind:'rule',title:'Ruleta del caos',text:'Regla: vegetariana',opts:['Tomate + mozzarella + vegetales','Barbacoa','Americana','Pepperoni'],c:0},
+    {kind:'choice',title:'Combinación imposible',text:'Debes usar miel. ¿Qué acompañamiento elegirías?',opts:['Queso de cabra','Atún','Pepperoni','Aceituna'],c:0}
+  ];
+  let n=0,total=0;
+  function next(){
+    if(n>=rounds.length){pgEnd('Pizza Chaos',total,800,'Has completado las 8 rondas de caos.');return}
+    const r=rounds[n];pgSetTop('Pizza Chaos',`${n+1}/8`,n/8*100);
+    screen.innerHTML=`<div class="pg-mini">${r.kind.toUpperCase()}</div><div class="pg-title">${r.title} 🎰</div><div class="pg-box">${r.text}</div><div id="chaosOptsV2"></div>`;
+    r.opts.forEach((x,i)=>document.getElementById('chaosOptsV2').appendChild(pgBtn(x,()=>{const ok=i===r.c;total+=ok?100:10;trackEvent('pizza_chaos_round',{round:n+1,correct:ok?1:0});n++;next()})));
+  }next();
+}
+
+/* 4) SUPERVIVENCIA PIZZAIOLO */
+function survivalPizzaiolo(){
+  trackEvent('survival_start');
+  let lives=3,level=1,score=0,used=[];
+  const pool=[
+    ['¿Gorgonzola es queso?',['Sí','No'],0],
+    ['¿Rúcula es vegetal?',['Sí','No'],0],
+    ['¿Jalapeño suele picar?',['Sí','No'],0],
+    ['¿Qué encaja mejor con miel?',['Queso de cabra','Atún'],0],
+    ['Cliente quiere sin carne. ¿Cuál evitarías?',['Bacon','Champiñón'],0],
+    ['Regla: sin tomate. ¿Qué opción encaja?',['Bianca','Margarita'],0],
+    ['¿Qué suele ser más gourmet?',['Trufa','Frankfurt'],0],
+    ['¿Cuál suele ser más cargada?',['Suprema','Margarita'],0],
+    ['¿Qué ciudad se asocia con la pizza napolitana?',['Nápoles','París'],0],
+    ['¿Qué ingrediente es una seta?',['Champiñón','Pepperoni'],0],
+    ['¿Qué aporta dulzor?',['Miel','Rúcula'],0],
+    ['¿Qué opción es vegetariana?',['Verduras + mozzarella','Bacon + jamón'],0]
+  ];
+  function go(){
+    if(lives<=0||level>20){pgEnd('Supervivencia Pizzaiolo',score,500,`Has alcanzado el nivel ${level-1}.`);return}
+    if(used.length===pool.length)used=[];
+    let choices=pool.map((_,i)=>i).filter(i=>!used.includes(i));
+    const qi=choices[Math.floor(Math.random()*choices.length)];used.push(qi);
+    const q=pool[qi];
+    pgSetTop('Supervivencia Pizzaiolo',`Nivel ${level} · ${'❤️'.repeat(lives)}`,Math.min(100,(level-1)/20*100));
+    screen.innerHTML=`<div class="pg-mini">NIVEL ${level}</div><div class="pg-title">Supervivencia 🏆</div><div class="pg-box">${q[0]}</div><div id="survV2"></div>`;
+    q[1].forEach((x,i)=>document.getElementById('survV2').appendChild(pgBtn(x,()=>{
+      const ok=i===q[2];
+      if(ok){score+=25+(level>10?10:0);level++} else lives--;
+      trackEvent('survival_round',{level,correct:ok?1:0,lives});
+      go();
+    })));
+  }go();
+}
+
+/* 5) PIZZA PARTY */
+function pizzaParty(){
+  trackEvent('pizza_party_start');
+  const qs=[
+    ['¿Piña en la pizza?',['Sí, sin problema','Depende','Jamás']],
+    ['¿Cuál te representa más?',['Mucho queso','Mucho picante','Carne','Vegetales']],
+    ['Si te obligan a elegir…',['Clásica','Gourmet','Muy cargada','Rara pero interesante']],
+    ['¿Qué harías con una pizza con miel?',['La pruebo','Solo con queso','Paso']],
+    ['¿Tu límite de picante?',['Nada','Suave','Fuerte','Inferno']],
+    ['¿Qué te da más curiosidad?',['Trufa','7 quesos','Piña picante','Sobrasada y miel']],
+    ['¿Qué quitarías primero?',['Cebolla','Aceitunas','Champiñón','Piña']],
+    ['¿Qué elegirías para compartir?',['Clásicas','Variadas','Picantes','Gourmet']],
+    ['¿Qué valoras más?',['Sabor','Cantidad','Originalidad','Precio']],
+    ['¿Cómo terminas una cena de pizza?',['Otra porción','Postre','Café','No puedo más']]
+  ];
+  let n=0,adventure=0,classic=0,intense=0;
+  function next(){
+    if(n>=qs.length){
+      let profile='Explorador Pizzero';
+      if(classic>adventure&&classic>intense)profile='Purista Pizzero';
+      else if(intense>adventure)profile='Adicto a la Intensidad';
+      screen.innerHTML=`<div class="pg-center"><div class="pg-mini">TU PERFIL</div><div class="pg-big">🍕</div><h2>${profile}</h2><p class="muted">Has completado los 10 dilemas.</p></div>`;
+      pgAddScore(100,'pizza_party_complete');
+      screen.appendChild(pgBtn('Jugar otra vez',pizzaParty,'secondary'));
+      screen.appendChild(pgBtn('Volver a Pizza Games',showGamesMenu,'primary'));
+      return;
+    }
+    const q=qs[n];pgSetTop('Pizza Party',`${n+1}/10`,n/10*100);
+    screen.innerHTML=`<div class="pg-title">Pizza Party 🥳</div><div class="pg-box">${q[0]}</div><div id="partyOpts"></div>`;
+    q[1].forEach((x,i)=>document.getElementById('partyOpts').appendChild(pgBtn(x,()=>{
+      const t=x.toLowerCase();
+      if(t.includes('gourmet')||t.includes('rara')||t.includes('pruebo')||t.includes('trufa')||t.includes('sobrasada'))adventure++;
+      if(t.includes('clásica')||t.includes('clásicas')||t.includes('jamás'))classic++;
+      if(t.includes('picante')||t.includes('fuerte')||t.includes('inferno')||t.includes('carne'))intense++;
+      n++;next();
+    })));
+  }next();
+}
+
+showMainHome();
 </script>
 </body></html>
