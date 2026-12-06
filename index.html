@@ -519,20 +519,6 @@ function render(){
     idx++;
     idx<6?render():result();
   })));
-
-  // En la pantalla inicial, mostrar acceso a Juegos debajo del quiz.
-  if(idx===0 && typeof showGamesMenu==='function'){
-    const gamesBtn=document.createElement('button');
-    gamesBtn.type='button';
-    gamesBtn.className='pg-secondary';
-    gamesBtn.style.marginTop='16px';
-    gamesBtn.textContent='🎮 Juegos';
-    gamesBtn.addEventListener('click',()=>{
-      trackEvent('pizza_games_open_from_home');
-      showGamesMenu();
-    });
-    screen.appendChild(gamesBtn);
-  }
 }
 function traitScore(vals,target){
   let total=0,w=0;
