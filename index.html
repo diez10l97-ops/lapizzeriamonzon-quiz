@@ -169,6 +169,8 @@ body.home-mode .card>div:first-child .muted{
   font-weight:800;
 }
 #kioskHomeBtn{
+  pointer-events:auto;
+  touch-action:manipulation;
   position:fixed;
   left:50%;
   bottom:12px;
@@ -211,7 +213,7 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
 <div class="track"><div id="fill" class="fill"></div></div>
 <div id="screen"></div>
 </div></div>
-<button id="kioskHomeBtn" type="button">⌂ Inicio</button>
+<button id="kioskHomeBtn" type="button" onclick="goHomeNow(event)">⌂ Inicio</button>
 <script>
 
 function trackEvent(name, params={}) {
@@ -1229,18 +1231,22 @@ function resetKioskIdleTimer(){
   document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
 });
 
-function bindKioskHomeButton(){
-  const kioskHomeBtn=document.getElementById('kioskHomeBtn');
-  if(!kioskHomeBtn) return;
-
-  kioskHomeBtn.onclick=()=>{
-    trackEvent('home_button_click');
-    kioskGoHome();
-    resetKioskIdleTimer();
-  };
+function goHomeNow(e){
+  if(e){
+    try{e.preventDefault();}catch(_){}
+    try{e.stopPropagation();}catch(_){}
+  }
+  trackEvent('home_button_click');
+  kioskGoHome();
+  resetKioskIdleTimer();
+  return false;
 }
 
-bindKioskHomeButton();
+// Refuerzo adicional para dispositivos táctiles.
+const kioskHomeBtn=document.getElementById('kioskHomeBtn');
+if(kioskHomeBtn){
+  kioskHomeBtn.addEventListener('touchend',goHomeNow,{passive:false});
+}
 
 showLandingPage();
 resetKioskIdleTimer();
