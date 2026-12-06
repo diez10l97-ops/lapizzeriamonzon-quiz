@@ -286,6 +286,48 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
 
 
 
+
+.quiz-mode-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:4px 0 20px;
+}
+.quiz-mode-btn{
+  min-height:82px;
+  border-radius:17px;
+  padding:13px 12px;
+  border:1px solid #4b4b52;
+  background:#242429;
+  color:#fff;
+  text-align:left;
+  cursor:pointer;
+}
+.quiz-mode-btn.active{
+  border-color:#a92d32;
+  background:linear-gradient(145deg,#351c1f,#211a1c);
+}
+.quiz-mode-btn.custom{
+  border-color:#6e542c;
+  background:linear-gradient(145deg,#35291a,#1e1b17);
+}
+.quiz-mode-btn strong{
+  display:block;
+  font-size:15px;
+  line-height:1.22;
+  margin-bottom:4px;
+}
+.quiz-mode-btn span{
+  display:block;
+  color:#bdbdc2;
+  font-size:11.5px;
+  line-height:1.3;
+}
+@media(max-width:420px){
+  .quiz-mode-btn{min-height:88px;padding:12px 10px}
+  .quiz-mode-btn strong{font-size:14px}
+}
+
 .quiz-home-intro{
   text-align:center;
   margin:2px 0 20px;
@@ -312,7 +354,7 @@ body.start-screen #kioskHomeBtn{display:none!important}
 </head>
 <body>
 <div class="wrap"><div class="card">
-<div style="display:flex;justify-content:space-between;gap:12px"><div><b>LA PIZZERÍA MONZÓN 🍕</b><div class="muted" style="font-size:13px">Descubre qué pizza encaja contigo</div></div><div id="step" class="muted"></div></div>
+<div style="display:flex;justify-content:space-between;gap:12px"><div><b>LA PIZZERÍA MONZÓN 🍕</b></div><div id="step" class="muted"></div></div>
 <div class="track"><div id="fill" class="fill"></div></div>
 <div id="screen"></div>
 </div></div>
@@ -533,7 +575,7 @@ function render(){
   fill.style.width=(idx/totalQ*100)+'%';
   screen.innerHTML='';
   const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[idx];
-  screen.innerHTML=`<h2>${q.q}</h2><p class="muted">${isDynamic?'Última pregunta: afina la familia de pizza que realmente te apetece.':'Elige la opción que mejor encaje contigo hoy.'}</p>`;
+  screen.innerHTML=`<h2>${q.q}</h2>`;
   q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
     if(idx===0){trackEvent('quiz_start');document.body.classList.remove('start-screen');}
     if(isDynamic)quizAnswers.detail=value;
@@ -734,9 +776,13 @@ function result(){
   screen.innerHTML=`<div class="eyebrow">TU PIZZA IDEAL</div><h1>${chosen}</h1><p class="muted">La que mejor encaja con lo que buscas hoy.</p>`;
   screen.appendChild(card(chosen,true));
   const recs=smartRecommendations(rank);
-  const more=btn('Ver 4 que también encajan contigo',()=>{},true);screen.appendChild(more);
-  const box=document.createElement('div');box.hidden=true;recs.forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);
-  more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:chosen});more.textContent=box.hidden?'Ver 4 que también encajan contigo':'Ocultar alternativas';};
+  const alternativesTitle=document.createElement('div');
+  alternativesTitle.innerHTML='<h2 style="margin:22px 0 5px">También te pueden encajar</h2><p class="muted" style="margin-top:0">Otras 4 pizzas de nuestra carta según tus respuestas.</p>';
+  screen.appendChild(alternativesTitle);
+  const box=document.createElement('div');
+  recs.forEach(x=>box.appendChild(card(x.n)));
+  screen.appendChild(box);
+  trackEvent('recommendations_open',{pizza:chosen,automatic:true});
   const retry=btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:chosen});idx=0;target={};quizAnswers={};render();},true);screen.appendChild(retry);
 
   const order=document.createElement('a');
@@ -768,37 +814,33 @@ function showLandingPage(){
   step.textContent='1/6';
   fill.style.width='0%';
 
-  // Renderizar directamente la primera pregunta del quiz.
+  // Primera pregunta abierta directamente.
   render();
 
-  // Encabezado explicativo del recomendador.
-  const quizIntro=document.createElement('div');
-  quizIntro.className='quiz-home-intro';
-  quizIntro.innerHTML='<strong>🍕 Te recomendamos tu pizza ideal de nuestra carta</strong><span>Responde 6 preguntas y acertamos con la que más encaja contigo.</span>';
-  screen.insertBefore(quizIntro,screen.firstChild);
+  // Dos accesos principales equilibrados.
+  const modeGrid=document.createElement('div');
+  modeGrid.className='quiz-mode-grid';
 
-  // Añadir la experiencia de pizza al gusto debajo de las respuestas.
-  const extra=document.createElement('div');
-  extra.className='start-extras';
+  const quizMode=document.createElement('button');
+  quizMode.type='button';
+  quizMode.className='quiz-mode-btn active';
+  quizMode.innerHTML='<strong>🍕 Tu pizza ideal de la carta</strong><span>6 preguntas y te recomendamos la que más encaja contigo.</span>';
+  quizMode.onclick=()=>{try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}};
 
-  const customTitle=document.createElement('div');
-  customTitle.className='start-extra-title';
-  customTitle.textContent='¿Prefieres que creemos una pizza para ti?';
-  extra.appendChild(customTitle);
-
-  const customBtn=document.createElement('button');
-  customBtn.type='button';
-  customBtn.className='start-custom-btn';
-  customBtn.innerHTML='<span class="start-emoji">✨</span><span><strong>Te diseñamos tu pizza al gusto</strong><small>Elige base, estilo e ingredientes y creamos una combinación para ti.</small></span>';
-  customBtn.onclick=()=>{
+  const customMode=document.createElement('button');
+  customMode.type='button';
+  customMode.className='quiz-mode-btn custom';
+  customMode.innerHTML='<strong>✨ Diseña 4 pizzas a tu gusto</strong><span>Elige tus preferencias y quédate con tu favorita.</span>';
+  customMode.onclick=()=>{
     document.body.classList.remove('home-mode');
     document.body.classList.remove('start-screen');
     trackEvent('custom_pizza_open');
     startCustomPizza();
   };
-  extra.appendChild(customBtn);
 
-  screen.appendChild(extra);
+  modeGrid.appendChild(quizMode);
+  modeGrid.appendChild(customMode);
+  screen.insertBefore(modeGrid,screen.firstChild);
 
   try{window.scrollTo({top:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
 }
@@ -1189,15 +1231,36 @@ function customBuildOne(variant,usedSignatures){
 
 function customPizzaName(p,index){
   const t=p.toppings;
-  if(t.includes("Sobrasada")&&t.includes("Miel")) return index===0?"La Dulce Brava":"La Sobrasada Dorada";
-  if(t.includes("Jamón ibérico")&&t.includes("Rúcula")) return "La Ibérica Verde";
-  if(t.includes("Crema de trufa")) return index===0?"La Trufada de la Casa":"La Bosque Cremosa";
-  if(t.includes("Longaniza")&&t.includes("Aceite picante")) return "La Longaniza Brava";
-  if(t.includes("Burguer 100% vacuno")&&t.includes("Gorgonzola")) return "La Burger Azul";
-  if(t.includes("Ceps")&&t.includes("Scamorza ahumada")) return "La Ahumada del Bosque";
-  if(t.includes("Atún")&&t.includes("Alcachofas")) return "La Mediterránea";
-  if(t.includes("Queso de cabra")&&t.includes("Miel")) return "La Cabra Dulce";
-  return ["Creación Monzón","La Especial","La Alternativa","La Sorpresa"][index%4];
+  const has=(x)=>t.includes(x);
+
+  const rules=[
+    [has("Sobrasada")&&has("Miel"),["La Sobrasada Dorada","La Dulce Brava","La Miel Picante","La Balear Dulce"]],
+    [has("Jamón ibérico")&&has("Rúcula"),["La Ibérica Verde","La Serrana Fresca","La Ibérica Viva","La Verde Ibérica"]],
+    [has("Crema de trufa")&&has("Champiñones"),["La Bosque Cremosa","La Tartufa Negra","La Trufada del Bosque","La Noche de Trufa"]],
+    [has("Crema de trufa"),["La Trufada","La Crema Negra","La Tartufa","La Trufa Ahumada"]],
+    [has("Longaniza")&&has("Aceite picante"),["La Longaniza Brava","La Fuego de Monzón","La Brava Aragonesa","La Longaniza Infernal"]],
+    [has("Longaniza")&&has("Ceps"),["La Montañesa","La Bosque de Monzón","La Ceps Aragonesa","La Pirenaica"]],
+    [has("Burguer 100% vacuno")&&has("Gorgonzola"),["La Burger Azul","La Vacuna Intensa","La Blue Burger","La Bestia Azul"]],
+    [has("Burguer 100% vacuno")&&has("Salsa BBQ"),["La Brasa BBQ","La Bestia Barbacoa","La Burger Ahumada","La BBQ de la Casa"]],
+    [has("Atún")&&has("Alcachofas"),["La Mediterránea","La Huerta Marina","La Costera","La Marina Verde"]],
+    [has("Atún"),["La Marinera","La Mediterránea Azul","La Costera","La Atunera"]],
+    [has("Queso de cabra")&&has("Miel"),["La Cabra Dulce","La Dorada de Cabra","La Miel de Cabra","La Dulce Montaña"]],
+    [has("Gorgonzola")&&has("Chorizo picante"),["La Azul Picante","La Diabla Azul","La Fuego Gorgonzola","La Piccante Blu"]],
+    [has("Ceps")&&has("Scamorza ahumada"),["La Ahumada del Bosque","La Scamorza Forestal","La Bosque Ahumado","La Ceps Fumée"]],
+    [has("Brie")&&has("Cebolla caramelizada"),["La Brie Dorada","La Francesa Dulce","La Caramel Brie","La Suave Dorada"]],
+    [has("Huevo")&&has("Beicon"),["La Cremosa de Beicon","La Huevo Crujiente","La Bacon Cream","La Golosa"]],
+    [has("Rúcula")&&has("Tomates cherry"),["La Fresca Roja","La Verde Cherry","La Jardín Italiano","La Fresca Monzón"]]
+  ];
+
+  for(const [ok,names] of rules){
+    if(ok) return names[index%names.length];
+  }
+
+  // Nombre de respaldo ligado al ingrediente protagonista.
+  const main=t[0]||"Pizza";
+  const clean=main.replace("Burguer 100% vacuno","Burger").replace("Crema de trufa","Trufa");
+  const endings=["Especial","Dorada","Brava","de la Casa"];
+  return `La ${clean} ${endings[index%endings.length]}`;
 }
 
 function customBaseLabel(base){
@@ -1229,8 +1292,8 @@ function customCard(p,index){
     ? `<div class="muted" style="font-size:12px;margin-top:8px">Se inspira ligeramente en perfiles de la carta, pero no replica ${nearest}.</div>`
     : `<div class="muted" style="font-size:12px;margin-top:8px">Creación distinta de las pizzas actuales de la carta.</div>`;
 
-  return `<div class="pizza ${index===0?'main':''}" style="margin-top:12px">
-    <div class="pg-mini">${index===0?'🔥 NUESTRA ELECCIÓN':'OPCIÓN '+(index+1)}</div>
+  return `<div class="pizza" style="margin-top:12px">
+    <div class="pg-mini">PIZZA ${index+1} DE 4</div>
     <h3 style="margin:5px 0 8px">${name}</h3>
     <div><b>${customBaseLabel(p.base)}</b></div>
     <div class="ingredients">${p.toppings.join(' · ')}</div>
@@ -1249,7 +1312,7 @@ function buildCustomRecommendations(){
 
   screen.innerHTML=`<div class="pg-mini">CREADAS PARA TI</div>
     <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div>
-    <p class="muted">La primera es nuestra elección. Las otras tres cambian los acompañamientos para darte alternativas reales.</p>
+    <p class="muted">Cuatro combinaciones diferentes creadas con tus preferencias. Elige la que más te guste.</p>
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
 
   screen.appendChild(pgBtn('✨ Diseñar otras pizzas',startCustomPizza,'primary'));
