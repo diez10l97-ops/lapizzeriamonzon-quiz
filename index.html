@@ -796,170 +796,459 @@ function showLandingPage(){
 /* ===== TE CREAMOS TU PIZZA AL GUSTO ===== */
 let customAnswers={};
 
-const CUSTOM_POOLS={
-  meat:["Longaniza","Burguer 100% vacuno","Beicon","Jamón york","Chorizo picante","Sobrasada","Jamón ibérico","Frankfurt"],
-  cheese:["Queso de cabra","Gorgonzola","Provolone","Parmesano","Scamorza ahumada","Brie","Queso manchego"],
-  mushroom:["Ceps","Champiñones","Crema de trufa"],
-  veg:["Cebolla caramelizada","Tomates cherry","Cebolla","Rúcula","Alcachofas","Olivas negras"],
-  sea:["Atún"]
+/* Familias reales de ingredientes de La Pizzería Monzón.
+   "Carbonara" NO existe como ingrediente: se construye con base de nata. */
+const CUSTOM_FAMILIES={
+  meat:{
+    label:"🥩 Carne o embutidos",
+    items:["Longaniza","Burguer 100% vacuno","Beicon","Jamón york","Chorizo picante","Sobrasada","Jamón ibérico","Frankfurt"]
+  },
+  cheese:{
+    label:"🧀 Quesos",
+    items:["Mozzarella","Provolone","Gorgonzola","Parmesano","Queso de cabra","Scamorza ahumada","Brie","Queso manchego"]
+  },
+  mushroom:{
+    label:"🍄 Setas y trufa",
+    items:["Ceps","Champiñones","Crema de trufa"]
+  },
+  sea:{
+    label:"🐟 Atún",
+    items:["Atún"]
+  },
+  veg:{
+    label:"🥬 Vegetales y frescos",
+    items:["Cebolla","Cebolla caramelizada","Tomates cherry","Alcachofas","Olivas negras","Rúcula","Albahaca fresca","Mezcla de vegetales"]
+  },
+  extra:{
+    label:"✨ Complementos",
+    items:["Huevo","Piña","Miel","Salsa BBQ","Aceite picante"]
+  }
 };
 
-const CUSTOM_COMPAT={
-  "Longaniza":["Ceps","Queso de cabra","Cebolla caramelizada","Parmesano","Aceite picante"],
-  "Burguer 100% vacuno":["Beicon","Salsa BBQ","Cebolla caramelizada","Queso de cabra","Queso manchego"],
-  "Beicon":["Huevo","Salsa BBQ","Carbonara","Parmesano"],
-  "Jamón york":["Champiñones","Provolone","Piña","Huevo"],
-  "Chorizo picante":["Gorgonzola","Longaniza","Cebolla caramelizada","Aceite picante"],
-  "Sobrasada":["Queso de cabra","Miel"],
-  "Jamón ibérico":["Parmesano","Rúcula","Tomates cherry"],
-  "Frankfurt":["Beicon","Salsa BBQ","Cebolla caramelizada"],
-  "Queso de cabra":["Cebolla caramelizada","Miel","Longaniza","Ceps"],
-  "Gorgonzola":["Chorizo picante","Provolone","Miel"],
-  "Provolone":["Jamón york","Parmesano","Gorgonzola"],
-  "Parmesano":["Rúcula","Jamón ibérico","Crema de trufa","Champiñones","Ceps"],
-  "Scamorza ahumada":["Crema de trufa","Champiñones","Parmesano"],
-  "Brie":["Miel","Cebolla caramelizada","Jamón ibérico"],
-  "Queso manchego":["Burguer 100% vacuno","Cebolla caramelizada","Beicon"],
-  "Ceps":["Longaniza","Queso de cabra","Parmesano","Crema de trufa"],
-  "Champiñones":["Jamón york","Crema de trufa","Huevo","Parmesano"],
-  "Crema de trufa":["Champiñones","Huevo","Parmesano","Scamorza ahumada"],
-  "Atún":["Cebolla","Alcachofas","Olivas negras"]
+const CUSTOM_BASES={
+  tomato:{label:"🍅 Tomate",ingredients:["Tomate"]},
+  cream:{label:"🤍 Nata",ingredients:["Nata"]},
+  none:{label:"⚪ Sin salsa",ingredients:[]},
+  jam:{label:"🫐 Mermelada de arándanos",ingredients:["Mermelada de arándanos"]},
+  auto:{label:"🎲 Me da igual",ingredients:[]}
 };
 
-const CUSTOM_QUESTIONS=[
-  {k:"base",q:"¿Qué base quieres?",o:[
-    ["🍅 Tomate","tomato"],["🤍 Nata","cream"],["⚪ Sin tomate ni nata","white"],["🎲 Elige por mí","auto"]
-  ]},
-  {k:"family",q:"¿Qué quieres que tenga más protagonismo?",o:[
-    ["🥩 Carne o embutido","meat"],["🧀 Quesos","cheese"],["🍄 Setas o trufa","mushroom"],
-    ["🥬 Vegetales","veg"],["🐟 Atún","sea"],["🎲 Sorpréndeme","auto"]
-  ]},
-  {k:"style",q:"¿Qué estilo te apetece?",o:[
-    ["😋 Cremosa","creamy"],["💥 Potente","intense"],["🍯 Dulce-salada","sweet"],
-    ["🌶️ Picante","spicy"],["🌿 Fresca","fresh"],["⚖️ Equilibrada","balanced"]
-  ]},
-  {k:"count",q:"¿Cómo la quieres de cargada?",o:[
-    ["🍕 Ligera · 3 ingredientes",3],["😋 Normal · 4 ingredientes",4],
-    ["🤤 Completa · 5 ingredientes",5],["💣 Bestia · 6 ingredientes",6]
-  ]}
+/* Compatibilidad gastronómica: cuanto mayor el valor, mejor pareja. */
+const CUSTOM_PAIR={
+  "Longaniza":{"Ceps":10,"Queso de cabra":9,"Cebolla caramelizada":8,"Parmesano":8,"Gorgonzola":6,"Aceite picante":8,"Champiñones":7,"Huevo":6,"Scamorza ahumada":7},
+  "Burguer 100% vacuno":{"Beicon":9,"Salsa BBQ":10,"Cebolla caramelizada":9,"Queso manchego":9,"Queso de cabra":7,"Tomates cherry":7,"Huevo":6,"Gorgonzola":5},
+  "Beicon":{"Huevo":9,"Parmesano":8,"Champiñones":8,"Salsa BBQ":8,"Cebolla caramelizada":7,"Gorgonzola":6,"Provolone":7,"Nata":9},
+  "Jamón york":{"Provolone":9,"Champiñones":9,"Piña":8,"Huevo":7,"Parmesano":7,"Alcachofas":6},
+  "Chorizo picante":{"Gorgonzola":10,"Aceite picante":8,"Cebolla caramelizada":7,"Tomates cherry":7,"Queso de cabra":7,"Longaniza":8},
+  "Sobrasada":{"Queso de cabra":10,"Miel":10,"Cebolla caramelizada":8,"Gorgonzola":6,"Brie":7},
+  "Jamón ibérico":{"Parmesano":10,"Rúcula":10,"Tomates cherry":8,"Brie":7,"Queso de cabra":6,"Scamorza ahumada":6},
+  "Frankfurt":{"Beicon":9,"Salsa BBQ":9,"Cebolla caramelizada":7,"Provolone":7,"Queso manchego":7},
+  "Mozzarella":{"Tomates cherry":7,"Albahaca fresca":9,"Jamón york":7,"Beicon":7,"Parmesano":8,"Crema de trufa":7},
+  "Provolone":{"Jamón york":9,"Gorgonzola":8,"Parmesano":8,"Beicon":7,"Champiñones":7},
+  "Gorgonzola":{"Chorizo picante":10,"Miel":8,"Cebolla caramelizada":8,"Pera":0,"Provolone":8,"Sobrasada":6,"Longaniza":6},
+  "Parmesano":{"Rúcula":10,"Jamón ibérico":10,"Crema de trufa":9,"Champiñones":8,"Ceps":9,"Huevo":7,"Tomates cherry":7},
+  "Queso de cabra":{"Miel":10,"Cebolla caramelizada":10,"Sobrasada":10,"Longaniza":9,"Ceps":8,"Tomates cherry":7},
+  "Scamorza ahumada":{"Crema de trufa":10,"Champiñones":9,"Parmesano":8,"Jamón ibérico":6,"Ceps":8},
+  "Brie":{"Miel":9,"Cebolla caramelizada":9,"Jamón ibérico":8,"Tomates cherry":6},
+  "Queso manchego":{"Burguer 100% vacuno":9,"Beicon":7,"Cebolla caramelizada":8,"Jamón ibérico":7},
+  "Ceps":{"Longaniza":10,"Parmesano":9,"Queso de cabra":8,"Scamorza ahumada":8,"Huevo":7,"Crema de trufa":8},
+  "Champiñones":{"Jamón york":9,"Beicon":8,"Crema de trufa":10,"Huevo":9,"Parmesano":8,"Provolone":7},
+  "Crema de trufa":{"Champiñones":10,"Scamorza ahumada":10,"Parmesano":9,"Huevo":9,"Ceps":8,"Nata":10},
+  "Atún":{"Cebolla":10,"Alcachofas":9,"Olivas negras":8,"Tomates cherry":7,"Huevo":6,"Parmesano":5},
+  "Cebolla":{"Atún":10,"Longaniza":6,"Jamón york":5},
+  "Cebolla caramelizada":{"Queso de cabra":10,"Burguer 100% vacuno":9,"Longaniza":8,"Gorgonzola":8,"Brie":9,"Sobrasada":8},
+  "Tomates cherry":{"Rúcula":9,"Parmesano":7,"Jamón ibérico":8,"Burguer 100% vacuno":7,"Queso de cabra":7,"Albahaca fresca":8},
+  "Alcachofas":{"Atún":9,"Jamón york":6,"Olivas negras":7},
+  "Olivas negras":{"Atún":8,"Alcachofas":7,"Tomates cherry":6},
+  "Rúcula":{"Jamón ibérico":10,"Parmesano":10,"Tomates cherry":9,"Queso de cabra":7},
+  "Albahaca fresca":{"Mozzarella":9,"Tomates cherry":8,"Parmesano":7},
+  "Mezcla de vegetales":{"Olivas negras":8,"Tomates cherry":8,"Queso de cabra":7,"Parmesano":6},
+  "Huevo":{"Beicon":9,"Champiñones":9,"Crema de trufa":9,"Parmesano":7,"Longaniza":6},
+  "Piña":{"Jamón york":8,"Gorgonzola":7,"Chorizo picante":6},
+  "Miel":{"Queso de cabra":10,"Sobrasada":10,"Gorgonzola":8,"Brie":9},
+  "Salsa BBQ":{"Burguer 100% vacuno":10,"Beicon":8,"Frankfurt":9,"Cebolla caramelizada":7},
+  "Aceite picante":{"Chorizo picante":9,"Longaniza":8,"Gorgonzola":7,"Tomates cherry":6}
+};
+
+const CUSTOM_STYLE={
+  creamy:["Crema de trufa","Huevo","Scamorza ahumada","Parmesano","Champiñones","Queso de cabra"],
+  intense:["Gorgonzola","Ceps","Longaniza","Chorizo picante","Scamorza ahumada","Parmesano"],
+  sweet:["Miel","Cebolla caramelizada","Piña","Queso de cabra","Brie","Sobrasada"],
+  spicy:["Chorizo picante","Aceite picante","Gorgonzola","Longaniza","Cebolla caramelizada"],
+  fresh:["Rúcula","Tomates cherry","Albahaca fresca","Parmesano","Jamón ibérico","Atún"],
+  balanced:["Champiñones","Parmesano","Tomates cherry","Cebolla","Provolone","Alcachofas"]
+};
+
+/* Carta actual, separando las bases para poder penalizar copias. */
+const CUSTOM_MENU=[
+  {n:"Americana",b:"tomato",t:["Beicon","Jamón york","Huevo"]},
+  {n:"4 Quesos",b:"tomato",t:["Provolone","Gorgonzola","Parmesano"]},
+  {n:"Barbacoa",b:"tomato",t:["Frankfurt","Beicon","Salsa BBQ"]},
+  {n:"Carbonara",b:"cream",t:["Beicon","Parmesano"]},
+  {n:"Margarita",b:"tomato",t:["Albahaca fresca"]},
+  {n:"Jamón",b:"tomato",t:["Jamón york","Provolone"]},
+  {n:"Beicon",b:"tomato",t:["Beicon","Provolone"]},
+  {n:"Regina",b:"tomato",t:["Jamón york","Champiñones"]},
+  {n:"Tropical",b:"tomato",t:["Piña","Jamón york"]},
+  {n:"Sofía",b:"tomato",t:["Atún","Cebolla"]},
+  {n:"Vegetariana",b:"tomato",t:["Mezcla de vegetales","Olivas negras"]},
+  {n:"4 Stagioni",b:"tomato",t:["Champiñones","Jamón york","Atún","Alcachofas"]},
+  {n:"Monzón",b:"tomato",t:["Longaniza","Ceps"]},
+  {n:"Marquigiana",b:"tomato",t:["Longaniza","Cebolla","Queso de cabra"]},
+  {n:"Diávola",b:"tomato",t:["Chorizo picante","Gorgonzola"]},
+  {n:"Trufa",b:"tomato",t:["Scamorza ahumada","Crema de trufa"]},
+  {n:"Burguer",b:"tomato",t:["Cebolla caramelizada","Tomates cherry","Burguer 100% vacuno","Queso manchego"]},
+  {n:"Ibérica",b:"tomato",t:["Jamón ibérico","Parmesano","Rúcula"]},
+  {n:"Bianca",b:"jam",t:["Provolone","Gorgonzola","Brie","Queso de cabra","Scamorza ahumada","Parmesano"]},
+  {n:"Tartufata",b:"cream",t:["Crema de trufa","Champiñones","Huevo","Parmesano"]},
+  {n:"Calabresa",b:"none",t:["Sobrasada","Queso de cabra","Miel"]},
+  {n:"Toscana",b:"tomato",t:["Longaniza","Queso de cabra","Ceps","Cebolla caramelizada","Parmesano"]},
+  {n:"Suprema",b:"tomato",t:["Burguer 100% vacuno","Beicon","Cebolla caramelizada","Queso de cabra","Salsa BBQ"]},
+  {n:"Sette Formaggi",b:"tomato",t:["Provolone","Gorgonzola","Brie","Queso de cabra","Scamorza ahumada","Parmesano"]},
+  {n:"Inferno",b:"tomato",t:["Chorizo picante","Longaniza","Gorgonzola","Tomates cherry","Cebolla caramelizada","Aceite picante"]}
 ];
+
+function customAllIngredients(){
+  return Object.values(CUSTOM_FAMILIES).flatMap(f=>f.items);
+}
+
+function customFamilyButtons(title,answerKey,nextFn){
+  step.textContent='Pizza al gusto';
+  screen.innerHTML=`<div class="pg-mini">TE CREAMOS TU PIZZA</div>
+    <div class="pg-title">${title}</div>
+    <p class="muted">Primero elige una familia. Si te da igual, nosotros decidimos.</p>`;
+
+  Object.entries(CUSTOM_FAMILIES).forEach(([key,f])=>{
+    screen.appendChild(pgBtn(f.label,()=>{
+      customAnswers[answerKey+"Family"]=key;
+      customIngredientButtons(key,answerKey,nextFn);
+    }));
+  });
+
+  screen.appendChild(pgBtn('🤷 Me da igual',()=>{
+    customAnswers[answerKey+"Family"]='any';
+    customAnswers[answerKey]=null;
+    nextFn();
+  },'secondary'));
+}
+
+function customIngredientButtons(family,answerKey,nextFn){
+  const f=CUSTOM_FAMILIES[family];
+  step.textContent='Pizza al gusto';
+  screen.innerHTML=`<div class="pg-mini">TE CREAMOS TU PIZZA</div>
+    <div class="pg-title">${answerKey==='primary'?'Ingrediente principal':'Ingrediente secundario'}</div>
+    <p class="muted">${f.label.replace(/^[^ ]+ /,'')} · elige uno o déjanos decidir.</p>`;
+
+  f.items.forEach(x=>{
+    if(answerKey==='secondary' && x===customAnswers.primary) return;
+    screen.appendChild(pgBtn(x,()=>{
+      customAnswers[answerKey]=x;
+      nextFn();
+    }));
+  });
+
+  screen.appendChild(pgBtn('🤷 Me da igual dentro de esta familia',()=>{
+    customAnswers[answerKey]=null;
+    nextFn();
+  },'secondary'));
+}
 
 function startCustomPizza(){
   document.body.classList.remove('home-mode');
+  document.body.classList.remove('start-screen');
   customAnswers={};
-  customPizzaQuestion(0);
+  customBaseQuestion();
 }
 
-function customPizzaQuestion(i){
-  if(i>=CUSTOM_QUESTIONS.length){customFinalChoice();return;}
-  const q=CUSTOM_QUESTIONS[i];
-  step.textContent=`Pizza al gusto · ${i+1}/5`;
-  fill.style.width=`${i/5*100}%`;
+function customBaseQuestion(){
+  step.textContent='Pizza al gusto · Base';
+  fill.style.width='10%';
   screen.innerHTML=`<div class="pg-mini">TE CREAMOS TU PIZZA</div>
-    <div class="pg-title">${q.q}</div>
-    <p class="muted">Elige lo que más te apetezca.</p>`;
-  q.o.forEach(([label,value])=>{
-    screen.appendChild(pgBtn(label,()=>{
-      customAnswers[q.k]=value;
-      customPizzaQuestion(i+1);
+    <div class="pg-title">¿Qué base quieres?</div>
+    <p class="muted">La base condicionará el resto de la combinación.</p>`;
+
+  Object.entries(CUSTOM_BASES).forEach(([key,b])=>{
+    screen.appendChild(pgBtn(b.label,()=>{
+      customAnswers.base=key;
+      customFamilyButtons('¿Qué quieres como ingrediente principal?','primary',customSecondaryFamily);
     }));
   });
 }
 
-function customFinalChoice(){
-  let fam=customAnswers.family;
-  if(fam==='auto'){
-    const fs=['meat','cheese','mushroom','veg','sea'];
-    fam=fs[Math.floor(Math.random()*fs.length)];
-    customAnswers.family=fam;
+function customSecondaryFamily(){
+  fill.style.width='45%';
+  customFamilyButtons('¿Y como ingrediente secundario?','secondary',customStyleQuestion);
+}
+
+function customStyleQuestion(){
+  step.textContent='Pizza al gusto · Estilo';
+  fill.style.width='68%';
+  screen.innerHTML=`<div class="pg-mini">TE CREAMOS TU PIZZA</div>
+    <div class="pg-title">¿Qué estilo te apetece?</div>
+    <p class="muted">Esto nos ayuda a elegir los ingredientes que completan la pizza.</p>`;
+
+  [
+    ["😋 Cremosa","creamy"],["💥 Potente","intense"],["🍯 Dulce-salada","sweet"],
+    ["🌶️ Picante","spicy"],["🌿 Fresca","fresh"],["⚖️ Equilibrada","balanced"],
+    ["🤷 Me da igual","balanced"]
+  ].forEach(([label,v])=>{
+    screen.appendChild(pgBtn(label,()=>{
+      customAnswers.style=v;
+      customCountQuestion();
+    }));
+  });
+}
+
+function customCountQuestion(){
+  step.textContent='Pizza al gusto · Cantidad';
+  fill.style.width='85%';
+  screen.innerHTML=`<div class="pg-mini">ÚLTIMA PREGUNTA</div>
+    <div class="pg-title">¿Cuántos ingredientes quieres?</div>
+    <p class="muted">La base no cuenta. Nosotros completaremos la pizza de forma equilibrada.</p>`;
+
+  [
+    ["🍕 3 ingredientes · sencilla",3],
+    ["😋 4 ingredientes · equilibrada",4],
+    ["🤤 5 ingredientes · completa",5],
+    ["💣 6 ingredientes · muy completa",6]
+  ].forEach(([label,v])=>{
+    screen.appendChild(pgBtn(label,()=>{
+      customAnswers.count=v;
+      buildCustomRecommendations();
+    }));
+  });
+}
+
+function customPairScore(a,b){
+  if(!a||!b) return 0;
+  return (CUSTOM_PAIR[a]?.[b]||CUSTOM_PAIR[b]?.[a]||0);
+}
+
+function customBaseScore(base,x){
+  if(base==='cream'){
+    if(["Crema de trufa","Champiñones","Huevo","Parmesano","Beicon","Scamorza ahumada","Gorgonzola","Ceps"].includes(x)) return 3;
+    if(["Atún","Piña","Salsa BBQ","Mermelada de arándanos"].includes(x)) return -4;
   }
-  const opts=(CUSTOM_POOLS[fam]||CUSTOM_POOLS.cheese).slice(0,6);
-
-  step.textContent='Pizza al gusto · 5/5';
-  fill.style.width='80%';
-  screen.innerHTML=`<div class="pg-mini">ÚLTIMO TOQUE</div>
-    <div class="pg-title">¿Qué ingrediente quieres sí o sí?</div>
-    <p class="muted">Con esto terminamos de diseñar tu pizza.</p>`;
-
-  opts.forEach(x=>screen.appendChild(pgBtn(x,()=>{
-    customAnswers.must=x;
-    buildCustomPizza();
-  })));
-  screen.appendChild(pgBtn('🎲 Elige por mí',()=>{
-    customAnswers.must=opts[Math.floor(Math.random()*opts.length)];
-    buildCustomPizza();
-  },'secondary'));
+  if(base==='jam'){
+    if(["Brie","Gorgonzola","Queso de cabra","Scamorza ahumada","Parmesano","Jamón ibérico"].includes(x)) return 4;
+    if(["Atún","Salsa BBQ","Aceite picante","Frankfurt","Burguer 100% vacuno"].includes(x)) return -7;
+  }
+  if(base==='tomato'){
+    if(["Atún","Longaniza","Jamón york","Chorizo picante","Burguer 100% vacuno","Frankfurt","Tomates cherry"].includes(x)) return 1;
+  }
+  return 0;
 }
 
-function customStyleExtras(style){
-  const map={
-    creamy:["Crema de trufa","Huevo","Parmesano","Scamorza ahumada"],
-    intense:["Gorgonzola","Ceps","Parmesano","Cebolla caramelizada"],
-    sweet:["Cebolla caramelizada","Miel","Queso de cabra","Piña"],
-    spicy:["Chorizo picante","Aceite picante","Gorgonzola","Cebolla caramelizada"],
-    fresh:["Rúcula","Tomates cherry","Parmesano","Albahaca fresca"],
-    balanced:["Champiñones","Parmesano","Cebolla","Tomates cherry"]
-  };
-  return map[style]||[];
+function customResolveBase(){
+  if(customAnswers.base && customAnswers.base!=='auto') return customAnswers.base;
+  const p=customAnswers.primary, s=customAnswers.secondary, st=customAnswers.style;
+  if(st==='creamy' || [p,s].includes("Crema de trufa")) return 'cream';
+  if(st==='sweet' && [p,s].some(x=>["Brie","Gorgonzola","Queso de cabra"].includes(x))) return Math.random()<.25?'jam':'none';
+  return 'tomato';
 }
 
-function customBase(base){
-  if(base==='auto') base=Math.random()<.75?'tomato':'cream';
-  if(base==='tomato') return ["Tomate","Mozzarella"];
-  if(base==='cream') return ["Nata","Mozzarella"];
-  return ["Mozzarella"];
+function customJaccard(a,b){
+  const A=new Set(a),B=new Set(b);
+  let inter=0;
+  A.forEach(x=>{if(B.has(x))inter++});
+  const union=new Set([...A,...B]).size;
+  return union?inter/union:0;
 }
 
-function customAdd(arr,x){
-  if(x && !arr.includes(x)) arr.push(x);
-}
-
-function buildCustomPizza(){
-  const target=Number(customAnswers.count)||4;
-  const toppings=[];
-  customAdd(toppings,customAnswers.must);
-
-  const compat=CUSTOM_COMPAT[customAnswers.must]||[];
-  [...compat,...customStyleExtras(customAnswers.style)].forEach(x=>{
-    if(toppings.length<target) customAdd(toppings,x);
+function customMenuSimilarity(base,toppings){
+  let best={score:0,name:null};
+  CUSTOM_MENU.forEach(p=>{
+    const baseScore=p.b===base?1:0;
+    const top=customJaccard(toppings,p.t);
+    const score=top*.85+baseScore*.15;
+    if(score>best.score) best={score,name:p.n};
   });
-
-  (CUSTOM_POOLS[customAnswers.family]||[]).forEach(x=>{
-    if(toppings.length<target) customAdd(toppings,x);
-  });
-
-  ["Parmesano","Cebolla caramelizada","Champiñones","Tomates cherry","Queso de cabra"].forEach(x=>{
-    if(toppings.length<target) customAdd(toppings,x);
-  });
-
-  const ingredients=[...customBase(customAnswers.base),...toppings.slice(0,target)];
-  showCustomPizzaResult(ingredients);
+  return best;
 }
 
-function customPizzaName(ings){
-  if(ings.includes("Longaniza")&&ings.includes("Aceite picante")) return "La Longaniza Infernal";
-  if(ings.includes("Burguer 100% vacuno")&&ings.includes("Salsa BBQ")) return "La Bestia BBQ";
-  if(ings.includes("Sobrasada")&&ings.includes("Miel")) return "La Dulce Fuego";
-  if(ings.includes("Crema de trufa")) return "La Trufada";
-  if(ings.includes("Jamón ibérico")&&ings.includes("Rúcula")) return "La Ibérica Fresca";
-  if(ings.includes("Queso de cabra")&&ings.includes("Cebolla caramelizada")) return "La Cabra Dorada";
-  if(ings.includes("Chorizo picante")) return "La Fuego Rojo";
-  return "Tu Pizza Monzón";
+function customIngredientScore(x,current,base,style,variant){
+  let score=0;
+
+  current.forEach(y=>score+=customPairScore(x,y)*1.5);
+  if((CUSTOM_STYLE[style]||[]).includes(x)) score+=8;
+  score+=customBaseScore(base,x);
+
+  // Favorecer variedad entre propuestas.
+  const variantBoost=[
+    ["Champiñones","Parmesano","Tomates cherry","Provolone"],
+    ["Ceps","Scamorza ahumada","Huevo","Rúcula"],
+    ["Cebolla caramelizada","Queso de cabra","Brie","Miel"],
+    ["Aceite picante","Gorgonzola","Alcachofas","Olivas negras"]
+  ][variant%4];
+  if(variantBoost.includes(x)) score+=4;
+
+  // Penalizar demasiados ingredientes de la misma familia.
+  const famOf=(z)=>Object.keys(CUSTOM_FAMILIES).find(k=>CUSTOM_FAMILIES[k].items.includes(z));
+  const xf=famOf(x);
+  const same=current.filter(y=>famOf(y)===xf).length;
+  if(same>=2) score-=5;
+
+  // Reglas fuertes de equilibrio.
+  if(current.includes("Atún") && ["Miel","Salsa BBQ","Burguer 100% vacuno","Sobrasada"].includes(x)) score-=15;
+  if(current.includes("Burguer 100% vacuno") && ["Atún","Miel","Piña"].includes(x)) score-=12;
+  if(current.includes("Crema de trufa") && ["Atún","Piña","Salsa BBQ"].includes(x)) score-=14;
+  if(current.includes("Mermelada de arándanos") && ["Atún","Frankfurt","Salsa BBQ","Aceite picante"].includes(x)) score-=20;
+
+  return score;
 }
 
-function showCustomPizzaResult(ings){
-  step.textContent='Tu pizza';
+function customAutoPick(family,exclude=[]){
+  let pool=family && family!=='any' ? CUSTOM_FAMILIES[family].items : customAllIngredients();
+  pool=pool.filter(x=>!exclude.includes(x));
+  return pool[Math.floor(Math.random()*pool.length)]||null;
+}
+
+function customBuildOne(variant,usedSignatures){
+  const base=customResolveBase();
+  const target=Math.max(3,Math.min(6,Number(customAnswers.count)||4));
+  const chosen=[];
+
+  let primary=customAnswers.primary;
+  if(!primary) primary=customAutoPick(customAnswers.primaryFamily,[]);
+  if(primary) chosen.push(primary);
+
+  let secondary=customAnswers.secondary;
+  if(!secondary){
+    // Elegir el secundario que mejor combine con el principal dentro de la familia elegida.
+    let pool=customAnswers.secondaryFamily && customAnswers.secondaryFamily!=='any'
+      ? CUSTOM_FAMILIES[customAnswers.secondaryFamily].items
+      : customAllIngredients();
+    pool=pool.filter(x=>x!==primary);
+    pool.sort((a,b)=>customIngredientScore(b,chosen,base,customAnswers.style,variant)-customIngredientScore(a,chosen,base,customAnswers.style,variant));
+    secondary=pool[variant%Math.min(3,pool.length)]||pool[0];
+  }
+  if(secondary && secondary!==primary) chosen.push(secondary);
+
+  const all=customAllIngredients().filter(x=>!chosen.includes(x));
+  while(chosen.length<target){
+    const ranked=all
+      .filter(x=>!chosen.includes(x))
+      .map(x=>({x,s:customIngredientScore(x,chosen,base,customAnswers.style,variant)}))
+      .sort((a,b)=>b.s-a.s);
+
+    // Entre los mejores, variar ligeramente cada recomendación.
+    const window=ranked.slice(0,Math.min(6,ranked.length));
+    const pick=window[(variant+chosen.length)%Math.min(3,window.length)] || window[0];
+    if(!pick) break;
+    chosen.push(pick.x);
+  }
+
+  // Si se parece demasiado a una pizza de carta, sustituir el ingrediente menos fijado.
+  let sim=customMenuSimilarity(base,chosen);
+  let attempts=0;
+  while(sim.score>=0.76 && attempts<8){
+    attempts++;
+    const protectedSet=new Set([customAnswers.primary,customAnswers.secondary].filter(Boolean));
+    let idxToReplace=-1;
+    for(let i=chosen.length-1;i>=0;i--){
+      if(!protectedSet.has(chosen[i])){idxToReplace=i;break;}
+    }
+    if(idxToReplace<0) break;
+
+    const alternatives=all
+      .filter(x=>!chosen.includes(x))
+      .map(x=>({x,s:customIngredientScore(x,chosen.filter((_,i)=>i!==idxToReplace),base,customAnswers.style,variant+attempts)}))
+      .sort((a,b)=>b.s-a.s);
+
+    if(!alternatives.length) break;
+    chosen[idxToReplace]=alternatives[Math.min(attempts,alternatives.length-1)].x;
+    sim=customMenuSimilarity(base,chosen);
+  }
+
+  let signature=base+"|"+[...chosen].sort().join("|");
+  if(usedSignatures.has(signature)){
+    // Variación final si coincidiera exactamente.
+    const protectedSet=new Set([customAnswers.primary,customAnswers.secondary].filter(Boolean));
+    const repl=chosen.findIndex(x=>!protectedSet.has(x));
+    if(repl>=0){
+      const alt=all.filter(x=>!chosen.includes(x))
+        .sort((a,b)=>customIngredientScore(b,chosen,base,customAnswers.style,variant+9)-customIngredientScore(a,chosen,base,customAnswers.style,variant+9))[0];
+      if(alt) chosen[repl]=alt;
+    }
+    signature=base+"|"+[...chosen].sort().join("|");
+  }
+  usedSignatures.add(signature);
+
+  return {base,toppings:chosen,similarity:customMenuSimilarity(base,chosen)};
+}
+
+function customPizzaName(p,index){
+  const t=p.toppings;
+  if(t.includes("Sobrasada")&&t.includes("Miel")) return index===0?"La Dulce Brava":"La Sobrasada Dorada";
+  if(t.includes("Jamón ibérico")&&t.includes("Rúcula")) return "La Ibérica Verde";
+  if(t.includes("Crema de trufa")) return index===0?"La Trufada de la Casa":"La Bosque Cremosa";
+  if(t.includes("Longaniza")&&t.includes("Aceite picante")) return "La Longaniza Brava";
+  if(t.includes("Burguer 100% vacuno")&&t.includes("Gorgonzola")) return "La Burger Azul";
+  if(t.includes("Ceps")&&t.includes("Scamorza ahumada")) return "La Ahumada del Bosque";
+  if(t.includes("Atún")&&t.includes("Alcachofas")) return "La Mediterránea";
+  if(t.includes("Queso de cabra")&&t.includes("Miel")) return "La Cabra Dulce";
+  return ["Creación Monzón","La Especial","La Alternativa","La Sorpresa"][index%4];
+}
+
+function customBaseLabel(base){
+  return {
+    tomato:"Base de tomate",
+    cream:"Base de nata",
+    none:"Sin salsa de base",
+    jam:"Base de mermelada de arándanos"
+  }[base]||"Base personalizada";
+}
+
+function customWhy(p){
+  const s=customAnswers.style;
+  const styleText={
+    creamy:"Buscamos una combinación cremosa, redonda y fácil de comer.",
+    intense:"Hemos priorizado ingredientes con carácter sin que compitan demasiado entre ellos.",
+    sweet:"La combinación juega con contraste dulce-salado manteniendo equilibrio.",
+    spicy:"Tiene un picante claro, acompañado de sabores que lo sostienen.",
+    fresh:"La hemos aligerado con ingredientes frescos y contrastes más limpios.",
+    balanced:"La combinación reparte protagonismo para que ningún ingrediente tape a los demás."
+  }[s]||"La combinación busca equilibrio entre los ingredientes.";
+  return styleText;
+}
+
+function customCard(p,index){
+  const name=customPizzaName(p,index);
+  const nearest=p.similarity.name;
+  const close=p.similarity.score>=0.66
+    ? `<div class="muted" style="font-size:12px;margin-top:8px">Se inspira ligeramente en perfiles de la carta, pero no replica ${nearest}.</div>`
+    : `<div class="muted" style="font-size:12px;margin-top:8px">Creación distinta de las pizzas actuales de la carta.</div>`;
+
+  return `<div class="pizza ${index===0?'main':''}" style="margin-top:12px">
+    <div class="pg-mini">${index===0?'🔥 NUESTRA ELECCIÓN':'OPCIÓN '+(index+1)}</div>
+    <h3 style="margin:5px 0 8px">${name}</h3>
+    <div><b>${customBaseLabel(p.base)}</b></div>
+    <div class="ingredients">${p.toppings.join(' · ')}</div>
+    <div style="margin-top:9px;font-size:13px">${customWhy(p)}</div>
+    ${close}
+  </div>`;
+}
+
+function buildCustomRecommendations(){
+  step.textContent='Tus pizzas';
   fill.style.width='100%';
-  const name=customPizzaName(ings);
 
-  screen.innerHTML=`<div class="pg-mini">TU PIZZA PERSONALIZADA</div>
-    <div class="custom-name">${name}</div>
-    <div class="custom-summary">${ings.map(x=>`<span class="custom-pill">${x}</span>`).join('')}</div>
-    <div class="pg-box">✨ Una combinación creada según lo que has elegido.</div>
-    <p class="muted">Puedes enseñársela al pizzaiolo si quieres pedirla.</p>`;
+  const used=new Set();
+  const proposals=[];
+  for(let i=0;i<4;i++) proposals.push(customBuildOne(i,used));
 
-  screen.appendChild(pgBtn('✨ Diseñar otra',startCustomPizza,'primary'));
-  trackEvent('custom_pizza_complete',{style:customAnswers.style,count:customAnswers.count});
+  screen.innerHTML=`<div class="pg-mini">CREADAS PARA TI</div>
+    <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div>
+    <p class="muted">La primera es nuestra elección. Las otras tres cambian los acompañamientos para darte alternativas reales.</p>
+    ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
+
+  screen.appendChild(pgBtn('✨ Diseñar otras pizzas',startCustomPizza,'primary'));
+  trackEvent('custom_pizza_complete',{
+    primary:customAnswers.primary||'auto',
+    secondary:customAnswers.secondary||'auto',
+    style:customAnswers.style,
+    count:customAnswers.count
+  });
 }
 
 /* ===== MAIN HOME + 6 PROFESSIONAL PIZZA GAMES ===== */
