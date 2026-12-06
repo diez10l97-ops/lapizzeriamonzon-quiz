@@ -211,6 +211,7 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
 <div class="track"><div id="fill" class="fill"></div></div>
 <div id="screen"></div>
 </div></div>
+<button id="kioskHomeBtn" type="button">⌂ Inicio</button>
 <script>
 
 function trackEvent(name, params={}) {
@@ -1228,18 +1229,22 @@ function resetKioskIdleTimer(){
   document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
 });
 
-const kioskHomeBtn=document.getElementById('kioskHomeBtn');
-if(kioskHomeBtn){
-  kioskHomeBtn.addEventListener('click',()=>{
+function bindKioskHomeButton(){
+  const kioskHomeBtn=document.getElementById('kioskHomeBtn');
+  if(!kioskHomeBtn) return;
+
+  kioskHomeBtn.onclick=()=>{
     trackEvent('home_button_click');
     kioskGoHome();
     resetKioskIdleTimer();
-  });
+  };
 }
+
+bindKioskHomeButton();
 
 showLandingPage();
 resetKioskIdleTimer();
 
 </script>
-<button id="kioskHomeBtn" type="button">⌂ Inicio</button>
+
 </body></html>
