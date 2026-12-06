@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Encuentra tu pizza · La Pizzería Monzón</title>
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DM9M21MJD1"></script>
@@ -71,6 +68,139 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
 @media(max-width:520px){
   .home-grid,.games-grid,.pg-two{grid-template-columns:1fr}
   .game-card{min-height:0}
+}
+
+
+/* ===== PORTADA KIOSCO ===== */
+body.home-mode .wrap{
+  max-width:none;
+  width:100%;
+  min-height:100vh;
+  padding:0;
+}
+body.home-mode .card{
+  min-height:100vh;
+  border:0;
+  border-radius:0;
+  padding:clamp(18px,3vw,34px);
+  display:flex;
+  flex-direction:column;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(225,43,43,.13),transparent 34%),
+    #111;
+}
+body.home-mode .track,
+body.home-mode #step{display:none}
+body.home-mode .card>div:first-child{
+  justify-content:center!important;
+  text-align:center;
+}
+body.home-mode .card>div:first-child b{
+  font-size:clamp(22px,3.8vw,34px);
+}
+body.home-mode .card>div:first-child .muted{
+  font-size:clamp(13px,2vw,17px)!important;
+  margin-top:5px;
+}
+.home-shell{
+  flex:1;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:clamp(12px,2vh,22px);
+  margin-top:clamp(16px,2.4vh,28px);
+  min-height:0;
+}
+.home-action{
+  width:100%;
+  min-height:0;
+  border-radius:clamp(20px,3vw,30px);
+  border:1px solid #444;
+  color:#fff;
+  padding:clamp(18px,3vw,32px);
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:clamp(16px,3vw,28px);
+  cursor:pointer;
+  background:linear-gradient(145deg,#242429,#19191d);
+}
+.home-action.primary-home{
+  border-color:#b72828;
+  background:linear-gradient(145deg,#391b1e,#1e1719);
+}
+.home-action.custom-home{
+  border-color:#6e542c;
+  background:linear-gradient(145deg,#35291a,#1e1b17);
+}
+.home-action .home-emoji{
+  font-size:clamp(42px,8vw,76px);
+  flex:0 0 auto;
+}
+.home-action strong{
+  display:block;
+  font-size:clamp(22px,4vw,36px);
+  line-height:1.04;
+  margin-bottom:8px;
+}
+.home-action span{
+  display:block;
+  color:#c8c8cc;
+  font-size:clamp(14px,2vw,19px);
+  line-height:1.35;
+}
+.home-games-block{
+  border-top:1px solid #333;
+  padding-top:clamp(12px,2vh,20px);
+}
+.home-games-title{
+  color:#bbb;
+  text-align:center;
+  font-size:clamp(13px,2vw,17px);
+  margin-bottom:9px;
+}
+.home-games-btn{
+  width:100%;
+  border-radius:18px;
+  padding:clamp(15px,2.2vw,20px);
+  border:1px solid #555;
+  background:#242429;
+  color:#fff;
+  font-size:clamp(17px,2.5vw,22px);
+  font-weight:800;
+}
+#kioskHomeBtn{
+  position:fixed;
+  left:50%;
+  bottom:12px;
+  transform:translateX(-50%);
+  z-index:9999;
+  width:min(620px,calc(100% - 28px));
+  padding:13px 16px;
+  border-radius:16px;
+  border:1px solid #555;
+  background:rgba(30,30,34,.97);
+  color:#fff;
+  font-size:15px;
+  font-weight:800;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  display:none;
+}
+body:not(.home-mode) #kioskHomeBtn{display:block}
+body:not(.home-mode) .wrap{padding-bottom:88px}
+
+.custom-summary{
+  background:#242429;border:1px solid #444;border-radius:18px;padding:16px;margin:12px 0
+}
+.custom-pill{
+  display:inline-block;padding:6px 9px;border-radius:999px;background:#303038;margin:4px;font-size:13px
+}
+.custom-name{font-size:28px;font-weight:900;margin:6px 0}
+
+@media(max-width:600px){
+  .home-action{padding:18px}
+  .home-action .home-emoji{font-size:46px}
+  .home-action strong{font-size:23px}
+  .home-action span{font-size:14px}
 }
 
 </style>
@@ -306,30 +436,18 @@ function render(){
     idx<6?render():result();
   })));
 
-  if(idx===0){
-    const gamesWrap=document.createElement('div');
-    gamesWrap.style.marginTop='18px';
-    gamesWrap.style.paddingTop='14px';
-    gamesWrap.style.borderTop='1px solid #444';
-
-    const gamesLabel=document.createElement('div');
-    gamesLabel.className='muted';
-    gamesLabel.style.fontSize='13px';
-    gamesLabel.style.textAlign='center';
-    gamesLabel.style.marginBottom='8px';
-    gamesLabel.textContent='¿Prefieres jugar?';
-    gamesWrap.appendChild(gamesLabel);
-
+  // En la pantalla inicial, mostrar acceso a Juegos debajo del quiz.
+  if(idx===0 && typeof showGamesMenu==='function'){
     const gamesBtn=document.createElement('button');
     gamesBtn.type='button';
     gamesBtn.className='pg-secondary';
+    gamesBtn.style.marginTop='16px';
     gamesBtn.textContent='🎮 Juegos';
     gamesBtn.addEventListener('click',()=>{
       trackEvent('pizza_games_open_from_home');
       showGamesMenu();
     });
-    gamesWrap.appendChild(gamesBtn);
-    screen.appendChild(gamesWrap);
+    screen.appendChild(gamesBtn);
   }
 }
 function traitScore(vals,target){
@@ -545,6 +663,233 @@ function result(){
 }
 
 
+
+/* ===== PORTADA PRINCIPAL ===== */
+function showLandingPage(){
+  document.body.classList.add('home-mode');
+  idx=0;
+  target={};
+  quizAnswers={};
+  step.textContent='';
+  fill.style.width='0%';
+
+  screen.innerHTML=`
+    <div class="home-shell">
+      <button type="button" class="home-action primary-home" id="homeQuizCard">
+        <div class="home-emoji">🍕</div>
+        <div>
+          <strong>¿Cuál de nuestras pizzas encaja más contigo?</strong>
+          <span>Responde unas preguntas y descubre cuál de nuestras pizzas va más contigo.</span>
+        </div>
+      </button>
+
+      <button type="button" class="home-action custom-home" id="homeCustomCard">
+        <div class="home-emoji">✨</div>
+        <div>
+          <strong>Te creamos tu pizza al gusto</strong>
+          <span>Elige base, estilo e ingredientes y diseñamos una combinación personalizada para ti.</span>
+        </div>
+      </button>
+
+      <div class="home-games-block">
+        <div class="home-games-title">¿Ya has pedido? Prueba a jugar mientras esperas tu pizza</div>
+        <button type="button" class="home-games-btn" id="homeGamesCard">🎮 Pizza Games</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('homeQuizCard').onclick=()=>{
+    document.body.classList.remove('home-mode');
+    idx=0; target={}; quizAnswers={};
+    trackEvent('quiz_open_from_home');
+    render();
+  };
+
+  document.getElementById('homeCustomCard').onclick=()=>{
+    document.body.classList.remove('home-mode');
+    trackEvent('custom_pizza_open');
+    startCustomPizza();
+  };
+
+  document.getElementById('homeGamesCard').onclick=()=>{
+    document.body.classList.remove('home-mode');
+    trackEvent('pizza_games_open_from_home');
+    showGamesMenu();
+  };
+
+  try{window.scrollTo({top:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
+}
+
+
+/* ===== TE CREAMOS TU PIZZA AL GUSTO ===== */
+let customAnswers={};
+
+const CUSTOM_POOLS={
+  meat:["Longaniza","Burguer 100% vacuno","Beicon","Jamón york","Chorizo picante","Sobrasada","Jamón ibérico","Frankfurt"],
+  cheese:["Queso de cabra","Gorgonzola","Provolone","Parmesano","Scamorza ahumada","Brie","Queso manchego"],
+  mushroom:["Ceps","Champiñones","Crema de trufa"],
+  veg:["Cebolla caramelizada","Tomates cherry","Cebolla","Rúcula","Alcachofas","Olivas negras"],
+  sea:["Atún"]
+};
+
+const CUSTOM_COMPAT={
+  "Longaniza":["Ceps","Queso de cabra","Cebolla caramelizada","Parmesano","Aceite picante"],
+  "Burguer 100% vacuno":["Beicon","Salsa BBQ","Cebolla caramelizada","Queso de cabra","Queso manchego"],
+  "Beicon":["Huevo","Salsa BBQ","Carbonara","Parmesano"],
+  "Jamón york":["Champiñones","Provolone","Piña","Huevo"],
+  "Chorizo picante":["Gorgonzola","Longaniza","Cebolla caramelizada","Aceite picante"],
+  "Sobrasada":["Queso de cabra","Miel"],
+  "Jamón ibérico":["Parmesano","Rúcula","Tomates cherry"],
+  "Frankfurt":["Beicon","Salsa BBQ","Cebolla caramelizada"],
+  "Queso de cabra":["Cebolla caramelizada","Miel","Longaniza","Ceps"],
+  "Gorgonzola":["Chorizo picante","Provolone","Miel"],
+  "Provolone":["Jamón york","Parmesano","Gorgonzola"],
+  "Parmesano":["Rúcula","Jamón ibérico","Crema de trufa","Champiñones","Ceps"],
+  "Scamorza ahumada":["Crema de trufa","Champiñones","Parmesano"],
+  "Brie":["Miel","Cebolla caramelizada","Jamón ibérico"],
+  "Queso manchego":["Burguer 100% vacuno","Cebolla caramelizada","Beicon"],
+  "Ceps":["Longaniza","Queso de cabra","Parmesano","Crema de trufa"],
+  "Champiñones":["Jamón york","Crema de trufa","Huevo","Parmesano"],
+  "Crema de trufa":["Champiñones","Huevo","Parmesano","Scamorza ahumada"],
+  "Atún":["Cebolla","Alcachofas","Olivas negras"]
+};
+
+const CUSTOM_QUESTIONS=[
+  {k:"base",q:"¿Qué base quieres?",o:[
+    ["🍅 Tomate","tomato"],["🤍 Nata","cream"],["⚪ Sin tomate ni nata","white"],["🎲 Elige por mí","auto"]
+  ]},
+  {k:"family",q:"¿Qué quieres que tenga más protagonismo?",o:[
+    ["🥩 Carne o embutido","meat"],["🧀 Quesos","cheese"],["🍄 Setas o trufa","mushroom"],
+    ["🥬 Vegetales","veg"],["🐟 Atún","sea"],["🎲 Sorpréndeme","auto"]
+  ]},
+  {k:"style",q:"¿Qué estilo te apetece?",o:[
+    ["😋 Cremosa","creamy"],["💥 Potente","intense"],["🍯 Dulce-salada","sweet"],
+    ["🌶️ Picante","spicy"],["🌿 Fresca","fresh"],["⚖️ Equilibrada","balanced"]
+  ]},
+  {k:"count",q:"¿Cómo la quieres de cargada?",o:[
+    ["🍕 Ligera · 3 ingredientes",3],["😋 Normal · 4 ingredientes",4],
+    ["🤤 Completa · 5 ingredientes",5],["💣 Bestia · 6 ingredientes",6]
+  ]}
+];
+
+function startCustomPizza(){
+  document.body.classList.remove('home-mode');
+  customAnswers={};
+  customPizzaQuestion(0);
+}
+
+function customPizzaQuestion(i){
+  if(i>=CUSTOM_QUESTIONS.length){customFinalChoice();return;}
+  const q=CUSTOM_QUESTIONS[i];
+  step.textContent=`Pizza al gusto · ${i+1}/5`;
+  fill.style.width=`${i/5*100}%`;
+  screen.innerHTML=`<div class="pg-mini">TE CREAMOS TU PIZZA</div>
+    <div class="pg-title">${q.q}</div>
+    <p class="muted">Elige lo que más te apetezca.</p>`;
+  q.o.forEach(([label,value])=>{
+    screen.appendChild(pgBtn(label,()=>{
+      customAnswers[q.k]=value;
+      customPizzaQuestion(i+1);
+    }));
+  });
+}
+
+function customFinalChoice(){
+  let fam=customAnswers.family;
+  if(fam==='auto'){
+    const fs=['meat','cheese','mushroom','veg','sea'];
+    fam=fs[Math.floor(Math.random()*fs.length)];
+    customAnswers.family=fam;
+  }
+  const opts=(CUSTOM_POOLS[fam]||CUSTOM_POOLS.cheese).slice(0,6);
+
+  step.textContent='Pizza al gusto · 5/5';
+  fill.style.width='80%';
+  screen.innerHTML=`<div class="pg-mini">ÚLTIMO TOQUE</div>
+    <div class="pg-title">¿Qué ingrediente quieres sí o sí?</div>
+    <p class="muted">Con esto terminamos de diseñar tu pizza.</p>`;
+
+  opts.forEach(x=>screen.appendChild(pgBtn(x,()=>{
+    customAnswers.must=x;
+    buildCustomPizza();
+  })));
+  screen.appendChild(pgBtn('🎲 Elige por mí',()=>{
+    customAnswers.must=opts[Math.floor(Math.random()*opts.length)];
+    buildCustomPizza();
+  },'secondary'));
+}
+
+function customStyleExtras(style){
+  const map={
+    creamy:["Crema de trufa","Huevo","Parmesano","Scamorza ahumada"],
+    intense:["Gorgonzola","Ceps","Parmesano","Cebolla caramelizada"],
+    sweet:["Cebolla caramelizada","Miel","Queso de cabra","Piña"],
+    spicy:["Chorizo picante","Aceite picante","Gorgonzola","Cebolla caramelizada"],
+    fresh:["Rúcula","Tomates cherry","Parmesano","Albahaca fresca"],
+    balanced:["Champiñones","Parmesano","Cebolla","Tomates cherry"]
+  };
+  return map[style]||[];
+}
+
+function customBase(base){
+  if(base==='auto') base=Math.random()<.75?'tomato':'cream';
+  if(base==='tomato') return ["Tomate","Mozzarella"];
+  if(base==='cream') return ["Nata","Mozzarella"];
+  return ["Mozzarella"];
+}
+
+function customAdd(arr,x){
+  if(x && !arr.includes(x)) arr.push(x);
+}
+
+function buildCustomPizza(){
+  const target=Number(customAnswers.count)||4;
+  const toppings=[];
+  customAdd(toppings,customAnswers.must);
+
+  const compat=CUSTOM_COMPAT[customAnswers.must]||[];
+  [...compat,...customStyleExtras(customAnswers.style)].forEach(x=>{
+    if(toppings.length<target) customAdd(toppings,x);
+  });
+
+  (CUSTOM_POOLS[customAnswers.family]||[]).forEach(x=>{
+    if(toppings.length<target) customAdd(toppings,x);
+  });
+
+  ["Parmesano","Cebolla caramelizada","Champiñones","Tomates cherry","Queso de cabra"].forEach(x=>{
+    if(toppings.length<target) customAdd(toppings,x);
+  });
+
+  const ingredients=[...customBase(customAnswers.base),...toppings.slice(0,target)];
+  showCustomPizzaResult(ingredients);
+}
+
+function customPizzaName(ings){
+  if(ings.includes("Longaniza")&&ings.includes("Aceite picante")) return "La Longaniza Infernal";
+  if(ings.includes("Burguer 100% vacuno")&&ings.includes("Salsa BBQ")) return "La Bestia BBQ";
+  if(ings.includes("Sobrasada")&&ings.includes("Miel")) return "La Dulce Fuego";
+  if(ings.includes("Crema de trufa")) return "La Trufada";
+  if(ings.includes("Jamón ibérico")&&ings.includes("Rúcula")) return "La Ibérica Fresca";
+  if(ings.includes("Queso de cabra")&&ings.includes("Cebolla caramelizada")) return "La Cabra Dorada";
+  if(ings.includes("Chorizo picante")) return "La Fuego Rojo";
+  return "Tu Pizza Monzón";
+}
+
+function showCustomPizzaResult(ings){
+  step.textContent='Tu pizza';
+  fill.style.width='100%';
+  const name=customPizzaName(ings);
+
+  screen.innerHTML=`<div class="pg-mini">TU PIZZA PERSONALIZADA</div>
+    <div class="custom-name">${name}</div>
+    <div class="custom-summary">${ings.map(x=>`<span class="custom-pill">${x}</span>`).join('')}</div>
+    <div class="pg-box">✨ Una combinación creada según lo que has elegido.</div>
+    <p class="muted">Puedes enseñársela al pizzaiolo si quieres pedirla.</p>`;
+
+  screen.appendChild(pgBtn('✨ Diseñar otra',startCustomPizza,'primary'));
+  trackEvent('custom_pizza_complete',{style:customAnswers.style,count:customAnswers.count});
+}
+
 /* ===== MAIN HOME + 6 PROFESSIONAL PIZZA GAMES ===== */
 const originalQuizRender = render;
 
@@ -570,14 +915,7 @@ function pgFeedback(title,text,good,nextLabel,nextFn){
   <div class="pg-title">${title}</div><div class="pg-box">${text}</div>`;
   screen.appendChild(pgBtn(nextLabel,nextFn,'primary'));
 }
-function showMainHome(){
-  // Inicio de kiosco: abrir directamente el quiz en la primera pregunta.
-  idx=0;
-  target={};
-  quizAnswers={};
-  pgSetTop('Descubre qué pizza encaja contigo','',0);
-  originalQuizRender();
-}
+function showMainHome(){ showLandingPage(); }
 
 const PG_PRICES={
   "Margarita":9,"Jamón":10,"Beicon":10,"Regina":10.5,"Tropical":10.5,"Sofía":11,"Vegetariana":11,
@@ -870,46 +1208,38 @@ function supervivenciaPizzaiolo(){
 
 
 /* ===== MODO KIOSCO · REINICIO POR INACTIVIDAD ===== */
-const KIOSK_IDLE_MS = 60000;
-let kioskIdleTimer = null;
+const KIOSK_IDLE_MS=60000;
+let kioskIdleTimer=null;
 
 function kioskGoHome(){
-  // Estado limpio para el siguiente cliente
-  idx = 0;
-  target = {};
-  quizAnswers = {};
-
-  // Reconstruir SIEMPRE la primera pregunta del quiz
-  step.textContent = '1/6';
-  fill.style.width = '0%';
-  render();
-
-  // Volver arriba de la página
-  try {
-    window.scrollTo({top:0, behavior:'auto'});
-  } catch(e) {
-    window.scrollTo(0,0);
-  }
+  showLandingPage();
 }
 
 function resetKioskIdleTimer(){
   if(kioskIdleTimer) clearTimeout(kioskIdleTimer);
-
-  kioskIdleTimer = setTimeout(() => {
+  kioskIdleTimer=setTimeout(()=>{
     trackEvent('kiosk_idle_reset');
     kioskGoHome();
     resetKioskIdleTimer();
-  }, KIOSK_IDLE_MS);
+  },KIOSK_IDLE_MS);
 }
 
-// Reiniciar el minuto con cualquier interacción real del cliente.
-['pointerdown','touchstart','click','keydown'].forEach(evt => {
-  document.addEventListener(evt, resetKioskIdleTimer, {passive:true});
+['pointerdown','touchstart','click','keydown'].forEach(evt=>{
+  document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
 });
 
-// La página SIEMPRE arranca directamente en la pregunta 1/6.
-kioskGoHome();
+const kioskHomeBtn=document.getElementById('kioskHomeBtn');
+if(kioskHomeBtn){
+  kioskHomeBtn.addEventListener('click',()=>{
+    trackEvent('home_button_click');
+    kioskGoHome();
+    resetKioskIdleTimer();
+  });
+}
+
+showLandingPage();
 resetKioskIdleTimer();
 
 </script>
+<button id="kioskHomeBtn" type="button">⌂ Inicio</button>
 </body></html>
