@@ -159,6 +159,32 @@ const familyPairs={
   varied_tuna:["4 Stagioni","Sofía"]
 };
 
+const hardCandidateSets={
+  beef:["Burguer","Suprema"],
+  longaniza:["Monzón","Marquigiana","Toscana"],
+  ham_bacon:["Jamón","Beicon","Americana","Regina","Tropical","4 Stagioni","Suprema"],
+  spicy_meat:["Diávola","Calabresa","Inferno"],
+  many_cheese:["Sette Formaggi","Bianca","4 Quesos"],
+  creamy_cheese:["Bianca","4 Quesos","Sette Formaggi","Carbonara"],
+  classic_cheese:["4 Quesos","Bianca","Sette Formaggi"],
+  goat:["Marquigiana","Calabresa","Toscana","Suprema"],
+  truffle:["Trufa","Tartufata"],
+  ceps:["Monzón","Toscana"],
+  mushroom:["Regina","4 Stagioni","Tartufata"],
+  vegetables:["Vegetariana","4 Stagioni"],
+  fresh_green:["Ibérica","Vegetariana"],
+  simple_tuna:["Sofía"],
+  varied_tuna:["4 Stagioni"]
+};
+
+function allowedByDynamicDetail(name){
+  const detail=quizAnswers.detail;
+  if(!detail || detail==='neutral' || detail==='surprise') return true;
+  const set=hardCandidateSets[detail];
+  return !set || set.includes(name);
+}
+
+
 const questions=[
   {q:"¿Qué tipo de pizza te apetece hoy?",k:"style",o:[
     ["🍅 Algo clásico y que sabes que funciona","classic"],
@@ -268,7 +294,7 @@ function render(){
   fill.style.width=(idx/totalQ*100)+'%';
   screen.innerHTML='';
   const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[idx];
-  screen.innerHTML=`<h2>${q.q}</h2><p class="muted">${isDynamic?'Esta última afina el ingrediente protagonista.':'Elige la opción que mejor encaje contigo hoy.'}</p>`;
+  screen.innerHTML=`<h2>${q.q}</h2><p class="muted">${isDynamic?'Última pregunta: afina la familia de pizza que realmente te apetece.':'Elige la opción que mejor encaje contigo hoy.'}</p>`;
   q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
     if(idx===0)trackEvent('quiz_start');
     if(isDynamic)quizAnswers.detail=value;
@@ -300,12 +326,12 @@ function familyScore(name){
   const fam=quizAnswers.family,detail=quizAnswers.detail;
   let s=.45;
   if(fam && fam!=='neutral'){
-    if(m.fam.includes(fam))s=.75;
-    else s=.2;
+    if(m.fam.includes(fam))s=.82;
+    else s=.05;
   }
   if(detail && detail!=='neutral'){
     if(m.fam.includes(detail)||m.tags.includes(detail))s=1;
-    else if((familyPairs[detail]||[]).includes(name))s=.9;
+    else if((familyPairs[detail]||[]).includes(name))s=.92;
   }
   return s;
 }
@@ -323,13 +349,15 @@ function commercialScore(name){
 }
 function finalScore(name,p){
   target=buildQuizTarget();
-  return traitScore(p.s,target)*.50 + familyScore(name)*.25 + categoryScore(name)*.20 + commercialScore(name)*.05 + styleFeelBonus(name);
+  if(!allowedByDynamicDetail(name)) return -999;
+  return traitScore(p.s,target)*.48 + familyScore(name)*.30 + categoryScore(name)*.17 + commercialScore(name)*.05 + styleFeelBonus(name);
 }
 function smartRecommendations(rank){
   const winner=rank[0].n;
   const wm=pizzaMeta[winner]||{fam:[],cat:''};
   const recs=[];
-  const candidates=rank.slice(1);
+  let candidates=rank.slice(1).filter(x=>x.s>-900);
+  if(candidates.length<3) candidates=rank.slice(1);
   // 1) close relative in same family.
   let same=candidates.find(x=> (pizzaMeta[x.n]?.fam||[]).some(f=>wm.fam.includes(f)));
   if(same)recs.push(same);
@@ -338,10 +366,10 @@ function smartRecommendations(rank){
   if(alt)recs.push(alt);
   // 3) best remaining overall.
   for(const x of candidates){
-    if(recs.length>=3)break;
+    if(recs.length>=4)break;
     if(!recs.some(r=>r.n===x.n))recs.push(x);
   }
-  return recs.slice(0,3);
+  return recs.slice(0,4);
 }
 function card(name,main=false){
   const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');
@@ -362,16 +390,16 @@ function result(){
   screen.innerHTML=`<div class="eyebrow">TU PIZZA IDEAL</div><h1>${chosen}</h1><p class="muted">La que mejor encaja con lo que buscas hoy.</p>`;
   screen.appendChild(card(chosen,true));
   const recs=smartRecommendations(rank);
-  const more=btn('Ver 3 que también encajan contigo',()=>{},true);screen.appendChild(more);
+  const more=btn('Ver 4 que también encajan contigo',()=>{},true);screen.appendChild(more);
   const box=document.createElement('div');box.hidden=true;recs.forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);
-  more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:chosen});more.textContent=box.hidden?'Ver 3 que también encajan contigo':'Ocultar alternativas';};
+  more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:chosen});more.textContent=box.hidden?'Ver 4 que también encajan contigo':'Ocultar alternativas';};
   const retry=btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:chosen});idx=0;target={};quizAnswers={};render();},true);screen.appendChild(retry);
 
   const order=document.createElement('a');
   order.href='https://www.lapizzeriamonzon.com';order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
   order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
   order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
-  order.innerHTML='<span>Pídela en <strong>www.lapizzeriamonzon.com</strong></span>';
+  order.innerHTML='<span><strong>www.lapizzeriamonzon.com</strong></span>';
   order.addEventListener('click',()=>trackEvent('order_web_click',{pizza:chosen}));screen.appendChild(order);
 
   const review=document.createElement('a');
@@ -408,7 +436,7 @@ function showMainHome(){
       <button type="button" class="home-card" id="homeQuizV2">
         <div class="home-icon">🍕</div>
         <strong>¿Qué pizza eres?</strong>
-        <span>El quiz de 5 preguntas que ya tienes.</span>
+        <span>El quiz profesional de 6 preguntas.</span>
       </button>
       <button type="button" class="home-card" id="homeGamesV2">
         <div class="home-icon">🎮</div>
