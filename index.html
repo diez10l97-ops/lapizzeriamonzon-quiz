@@ -112,38 +112,275 @@ const pizzas={
 'Sette Formaggi':{s:[5,4,0,5,5,0,0,0,5,0,0,5,5],i:'Tomate, mozzarella, provolone, gorgonzola, brie, queso de cabra, scamorza ahumada y parmesano',img:'images/sette-formaggi.png'},
 'Inferno':{s:[5,5,5,3,3,1,0,0,3,1,5,5,5],i:'Tomate, mozzarella, chorizo picante, longaniza, gorgonzola, tomates cherry, cebolla caramelizada y aceite picante',img:'images/inferno.png'}
 };
+
+const pizzaMeta={
+  "Americana":{cat:"popular",fam:["meat","ham_bacon"],tags:["egg","creamy"],pop:5},
+  "4 Quesos":{cat:"popular",fam:["cheese","classic_cheese"],tags:["strong_cheese"],pop:5},
+  "Barbacoa":{cat:"popular",fam:["meat"],tags:["bbq"],pop:5},
+  "Carbonara":{cat:"popular",fam:["meat"],tags:["creamy"],pop:5},
+  "Margarita":{cat:"classic",fam:["classic"],tags:["fresh"],pop:3},
+  "Jamón":{cat:"classic",fam:["meat","ham_bacon"],tags:["known"],pop:3},
+  "Beicon":{cat:"classic",fam:["meat","ham_bacon"],tags:["known"],pop:3},
+  "Regina":{cat:"classic",fam:["meat","mushroom"],tags:["balanced"],pop:3},
+  "Tropical":{cat:"classic",fam:["meat","ham_bacon"],tags:["sweet"],pop:3},
+  "Sofía":{cat:"classic",fam:["sea","simple_tuna"],tags:["fresh"],pop:3},
+  "Vegetariana":{cat:"classic",fam:["veg","vegetables"],tags:["fresh"],pop:2},
+  "4 Stagioni":{cat:"classic",fam:["sea","varied_tuna","mushroom"],tags:["balanced"],pop:4},
+  "Monzón":{cat:"special",fam:["meat","longaniza","ceps"],tags:["mushroom"],pop:3},
+  "Marquigiana":{cat:"special",fam:["meat","longaniza","goat"],tags:["balanced"],pop:3},
+  "Diávola":{cat:"special",fam:["meat","spicy_meat","cheese"],tags:["spicy","strong_cheese"],pop:4},
+  "Trufa":{cat:"special",fam:["veg","truffle","cheese"],tags:["creamy","truffle_detail"],pop:4},
+  "Burguer":{cat:"special",fam:["meat","beef"],tags:["balanced"],pop:3},
+  "Ibérica":{cat:"special",fam:["meat","fresh_green"],tags:["fresh"],pop:3},
+  "Bianca":{cat:"special",fam:["cheese","creamy_cheese"],tags:["sweet","creamy"],pop:4},
+  "Tartufata":{cat:"special",fam:["veg","truffle","mushroom"],tags:["creamy","truffle_detail"],pop:4},
+  "Calabresa":{cat:"new_special",fam:["meat","spicy_meat","goat"],tags:["sweet","sweet_detail"],pop:4},
+  "Toscana":{cat:"new_special",fam:["meat","longaniza","ceps","goat"],tags:["full","sweet_detail"],pop:5},
+  "Suprema":{cat:"new_special",fam:["meat","beef","ham_bacon"],tags:["bbq","full"],pop:5},
+  "Sette Formaggi":{cat:"new_special",fam:["cheese","many_cheese"],tags:["strong_cheese","full"],pop:5},
+  "Inferno":{cat:"new_special",fam:["meat","spicy_meat"],tags:["spicy","full"],pop:5}
+};
+
+const familyPairs={
+  beef:["Burguer","Suprema"],
+  longaniza:["Monzón","Marquigiana","Toscana"],
+  ham_bacon:["Jamón","Beicon","Americana","Regina","4 Stagioni","Suprema"],
+  spicy_meat:["Diávola","Calabresa","Inferno"],
+  many_cheese:["Sette Formaggi","4 Quesos","Bianca"],
+  creamy_cheese:["Bianca","4 Quesos","Sette Formaggi"],
+  classic_cheese:["4 Quesos","Bianca","Sette Formaggi"],
+  goat:["Marquigiana","Calabresa","Toscana"],
+  truffle:["Trufa","Tartufata","Toscana"],
+  ceps:["Monzón","Toscana"],
+  mushroom:["Regina","4 Stagioni","Tartufata"],
+  vegetables:["Vegetariana","4 Stagioni"],
+  fresh_green:["Ibérica","Vegetariana"],
+  simple_tuna:["Sofía","4 Stagioni"],
+  varied_tuna:["4 Stagioni","Sofía"]
+};
+
 const questions=[
-{q:'¿Qué tipo de sabor te apetece?',o:[['Suave',{intensidad:1,originalidad:1}],['Equilibrado',{intensidad:3,originalidad:2}],['Intenso',{intensidad:5,originalidad:3}],['Diferente',{originalidad:5,intensidad:3}]]},
-{q:'¿Qué te apetece más que tenga la pizza?',o:[['Carne / embutidos',{carne:5}],['Quesos',{queso:5}],['Vegetales o setas',{vegetales:4,setas:4}],['Atún / sabores marinos',{mar:5}],['Me da igual',{}]]},
-{q:'¿Qué estilo de pizza te apetece?',o:[['Clásica',{originalidad:1,gourmet:1}],['Cremosa / golosa',{cremosidad:5}],['Gourmet / especial',{gourmet:5,originalidad:4}],['Con contrastes de sabor',{originalidad:4,dulce:3}]]},
-{q:'¿Cómo la quieres de cargada?',o:[['Pocos ingredientes',{carga:1}],['Normal',{carga:3}],['Bastante completa',{carga:5}],['Me da igual',{}]]},
-{q:'¿Hay algún toque que te apetezca especialmente?',o:[['Picante',{picante:5}],['Dulce-salado',{dulce:5}],['Setas / trufa',{setas:5}],['Quesos fuertes',{quesoFuerte:5}],['Ninguno',{}]]}
+  {q:"¿Qué tipo de pizza te apetece hoy?",k:"style",o:[
+    ["🍅 Algo clásico y que sabes que funciona","classic"],
+    ["⭐ Una de esas pizzas que gustan a casi todo el mundo","popular"],
+    ["👨‍🍳 Una especialidad con más personalidad","special"],
+    ["🔥 Una de las más completas y especiales de la carta","new_special"],
+    ["🤷 No lo tengo claro","neutral"]
+  ]},
+  {q:"¿Qué quieres que tenga más protagonismo?",k:"family",o:[
+    ["🥩 Carne o embutidos","meat"],
+    ["🧀 Quesos","cheese"],
+    ["🍄 Setas, trufa o vegetales","veg"],
+    ["🐟 Atún / sabores marinos","sea"],
+    ["🤷 Me da igual","neutral"]
+  ]},
+  {q:"¿Qué sensación buscas al comerla?",k:"feel",o:[
+    ["😋 Cremosa y golosa","creamy"],
+    ["💥 Potente e intensa","intense"],
+    ["🍯 Con contraste dulce-salado","sweet"],
+    ["🌶️ Picante","spicy"],
+    ["🌿 Más fresca y equilibrada","fresh"],
+    ["🙂 Sin ningún toque especial","neutral"]
+  ]},
+  {q:"¿Cómo la quieres de completa?",k:"load",o:[
+    ["🍕 Sencilla, pocos ingredientes","light"],
+    ["⚖️ Equilibrada","balanced"],
+    ["🤤 Bastante completa","full"],
+    ["💣 Cuanto más lleve, mejor","max"]
+  ]},
+  {q:"¿Cuánto te apetece salir de lo habitual?",k:"adventure",o:[
+    ["🏠 Quiero algo conocido","known"],
+    ["🙂 Algo diferente, pero sin pasarse","different"],
+    ["👨‍🍳 Quiero una especialidad","special"],
+    ["🚀 Sorpréndeme con algo top","top"]
+  ]}
 ];
-let idx=0,target={};const screen=document.getElementById('screen'),step=document.getElementById('step'),fill=document.getElementById('fill');
-function btn(t,fn,primary=false){const b=document.createElement('button');b.type='button';b.className=primary?'primary':'choice';b.textContent=t;b.onclick=fn;return b}
-function render(){step.textContent=`${idx+1}/5`;fill.style.width=`${idx/5*100}%`;screen.innerHTML='';const q=questions[idx];screen.innerHTML=`<h2>${q.q}</h2><p class="muted">Elige la opción que más se acerque a lo que te apetece hoy.</p>`;q.o.forEach(([l,w])=>screen.appendChild(btn(l,()=>{if(idx===0)trackEvent('quiz_start');Object.assign(target,w);idx++;idx<5?render():result()})))}
-function score(vals){let total=0,w=0;traits.forEach((t,i)=>{if(target[t]!==undefined){total+=5-Math.abs(vals[i]-target[t]);w+=5}});return w?total/w:0}
-function card(name,main=false){const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');const photo=document.createElement('img');photo.className='pizza-photo';photo.src=p.img;photo.alt='Pizza '+name;photo.loading='lazy';const info=document.createElement('div');info.innerHTML=`<strong>${name}</strong><div class="ingredients">${p.i}</div>`;d.appendChild(photo);d.appendChild(info);return d}
-function result(){step.textContent='Resultado';fill.style.width='100%';const rank=Object.entries(pizzas).map(([n,p])=>({n,s:score(p.s)})).sort((a,b)=>b.s-a.s);trackEvent('quiz_complete',{pizza:rank[0].n});
-const pizzaEvent='pizza_'+rank[0].n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
-trackEvent(pizzaEvent);screen.innerHTML='<div style="font-size:12px;color:#ffcc72;font-weight:800">TU PIZZA IDEAL</div><h1>'+rank[0].n+'</h1><p class="muted">Esta es la que mejor encaja con tus respuestas.</p>';screen.appendChild(card(rank[0].n,true));const more=btn('Ver 3 recomendaciones más',()=>{},true);screen.appendChild(more);const box=document.createElement('div');box.hidden=true;rank.slice(1,4).forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:rank[0].n});more.textContent=box.hidden?'Ver 3 recomendaciones más':'Ocultar recomendaciones'};screen.appendChild(btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:rank[0].n});idx=0;target={};render()}));const order=document.createElement('a');
-  order.href='https://www.lapizzeriamonzon.com';
-  order.target='_blank'; order.rel='noopener noreferrer';
-  order.className='primary';
-  order.style.display='flex';
-  order.style.width='100%';
-  order.style.boxSizing='border-box';
-  order.style.alignItems='center';
-  order.style.justifyContent='center';
-  order.style.textAlign='center';
-  order.style.textDecoration='none';
-  order.style.marginTop='10px';
+
+const dynamicQuestionByFamily={
+  meat:{q:"¿Qué tipo de carne te llama más?",o:[
+    ["🥩 Ternera","beef"],
+    ["🌭 Longaniza","longaniza"],
+    ["🥓 Jamón o beicon","ham_bacon"],
+    ["🌶️ Chorizo / sobrasada","spicy_meat"],
+    ["🍖 Me da igual","neutral"]
+  ]},
+  cheese:{q:"¿Qué estilo de queso te apetece más?",o:[
+    ["🧀 Muchísimos quesos y sabores potentes","many_cheese"],
+    ["🤍 Cremosa y especial","creamy_cheese"],
+    ["🍕 Quesera pero más clásica","classic_cheese"],
+    ["🐐 Queso de cabra y contrastes","goat"],
+    ["🤷 Me da igual","neutral"]
+  ]},
+  veg:{q:"¿Qué te atrae más de esta familia?",o:[
+    ["🍄 Trufa","truffle"],
+    ["🌲 Ceps / sabor intenso de setas","ceps"],
+    ["🍄 Champiñones","mushroom"],
+    ["🥬 Muchos vegetales","vegetables"],
+    ["🌿 Algo fresco con rúcula","fresh_green"]
+  ]},
+  sea:{q:"¿Cómo quieres acompañar el atún?",o:[
+    ["🧅 Atún y cebolla, algo sencillo","simple_tuna"],
+    ["🍄 Con más ingredientes y variedad","varied_tuna"],
+    ["🤷 Me da igual","neutral"]
+  ]},
+  neutral:{q:"¿Qué detalle te haría elegir una pizza?",o:[
+    ["🍳 Huevo","egg"],
+    ["🔥 BBQ","bbq"],
+    ["🍯 Miel o cebolla caramelizada","sweet_detail"],
+    ["🍄 Trufa / setas","truffle_detail"],
+    ["🌿 Algo fresco","fresh_detail"],
+    ["🧀 Queso potente","strong_cheese"],
+    ["🤷 Sorpréndeme","surprise"]
+  ]}
+};
+
+let idx=0,target={},quizAnswers={};
+const screen=document.getElementById('screen'),step=document.getElementById('step'),fill=document.getElementById('fill');
+
+function btn(t,fn,primary=false){
+  const b=document.createElement('button');b.type='button';b.className=primary?'primary':'choice';b.textContent=t;b.addEventListener('click',fn);return b;
+}
+function buildQuizTarget(){
+  const t={};
+  if(quizAnswers.feel==='creamy'){t.cremosidad=5;t.intensidad=3}
+  if(quizAnswers.feel==='intense'){t.intensidad=5;t.carga=4}
+  if(quizAnswers.feel==='sweet'){t.dulce=5;t.originalidad=4}
+  if(quizAnswers.feel==='spicy'){t.picante=5;t.intensidad=5}
+  if(quizAnswers.feel==='fresh'){t.vegetales=4;t.intensidad=2;t.carga=2}
+  if(quizAnswers.load==='light')t.carga=1;
+  if(quizAnswers.load==='balanced')t.carga=3;
+  if(quizAnswers.load==='full')t.carga=4;
+  if(quizAnswers.load==='max')t.carga=5;
+  if(quizAnswers.adventure==='known'){t.originalidad=1;t.gourmet=1}
+  if(quizAnswers.adventure==='different'){t.originalidad=3;t.gourmet=3}
+  if(quizAnswers.adventure==='special'){t.originalidad=4;t.gourmet=4}
+  if(quizAnswers.adventure==='top'){t.originalidad=5;t.gourmet=5}
+  if(quizAnswers.family==='meat')t.carne=5;
+  if(quizAnswers.family==='cheese')t.queso=5;
+  if(quizAnswers.family==='veg'){t.vegetales=4;t.setas=3}
+  if(quizAnswers.family==='sea')t.mar=5;
+  return t;
+}
+function render(){
+  const isDynamic=idx===5;
+  const totalQ=6;
+  step.textContent=`${idx+1}/${totalQ}`;
+  fill.style.width=(idx/totalQ*100)+'%';
+  screen.innerHTML='';
+  const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[idx];
+  screen.innerHTML=`<h2>${q.q}</h2><p class="muted">${isDynamic?'Esta última afina el ingrediente protagonista.':'Elige la opción que mejor encaje contigo hoy.'}</p>`;
+  q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
+    if(idx===0)trackEvent('quiz_start');
+    if(isDynamic)quizAnswers.detail=value;
+    else quizAnswers[q.k]=value;
+    idx++;
+    idx<6?render():result();
+  })));
+}
+function traitScore(vals,target){
+  let total=0,w=0;
+  traits.forEach((t,i)=>{
+    if(target[t]!==undefined){
+      total+=5-Math.abs(vals[i]-target[t]); w+=5;
+    }
+  });
+  return w?total/w:0.5;
+}
+function categoryScore(name){
+  const m=pizzaMeta[name]||{};
+  const s=quizAnswers.style;
+  if(!s||s==='neutral')return .5;
+  if(m.cat===s)return 1;
+  const ladder={classic:0,popular:1,special:2,new_special:3};
+  const d=Math.abs((ladder[m.cat]??1)-(ladder[s]??1));
+  return Math.max(0,1-d*.33);
+}
+function familyScore(name){
+  const m=pizzaMeta[name]||{fam:[],tags:[]};
+  const fam=quizAnswers.family,detail=quizAnswers.detail;
+  let s=.45;
+  if(fam && fam!=='neutral'){
+    if(m.fam.includes(fam))s=.75;
+    else s=.2;
+  }
+  if(detail && detail!=='neutral'){
+    if(m.fam.includes(detail)||m.tags.includes(detail))s=1;
+    else if((familyPairs[detail]||[]).includes(name))s=.9;
+  }
+  return s;
+}
+function styleFeelBonus(name){
+  const m=pizzaMeta[name]||{fam:[],tags:[]};
+  let bonus=0;
+  if(quizAnswers.feel && m.tags.includes(quizAnswers.feel))bonus+=.06;
+  if(quizAnswers.load==='max' && m.tags.includes('full'))bonus+=.05;
+  if(quizAnswers.load==='light' && (m.cat==='classic'||name==='Margarita'||name==='Jamón'||name==='Beicon'))bonus+=.04;
+  return bonus;
+}
+function commercialScore(name){
+  const pop=(pizzaMeta[name]?.pop||3)/5;
+  return pop;
+}
+function finalScore(name,p){
+  target=buildQuizTarget();
+  return traitScore(p.s,target)*.50 + familyScore(name)*.25 + categoryScore(name)*.20 + commercialScore(name)*.05 + styleFeelBonus(name);
+}
+function smartRecommendations(rank){
+  const winner=rank[0].n;
+  const wm=pizzaMeta[winner]||{fam:[],cat:''};
+  const recs=[];
+  const candidates=rank.slice(1);
+  // 1) close relative in same family.
+  let same=candidates.find(x=> (pizzaMeta[x.n]?.fam||[]).some(f=>wm.fam.includes(f)));
+  if(same)recs.push(same);
+  // 2) similar commercial/category position but different family.
+  let alt=candidates.find(x=>!recs.some(r=>r.n===x.n) && pizzaMeta[x.n]?.cat===wm.cat && !(pizzaMeta[x.n]?.fam||[]).some(f=>wm.fam.includes(f)));
+  if(alt)recs.push(alt);
+  // 3) best remaining overall.
+  for(const x of candidates){
+    if(recs.length>=3)break;
+    if(!recs.some(r=>r.n===x.n))recs.push(x);
+  }
+  return recs.slice(0,3);
+}
+function card(name,main=false){
+  const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');
+  const photo=document.createElement('img');photo.className='pizza-photo';photo.src=p.img;photo.alt='Pizza '+name;photo.loading='lazy';
+  const info=document.createElement('div');info.innerHTML=`<strong>${name}</strong><div class="ingredients">${p.i}</div>`;
+  d.appendChild(photo);d.appendChild(info);return d;
+}
+function result(){
+  step.textContent='Resultado';fill.style.width='100%';
+  const rank=Object.entries(pizzas).map(([n,p])=>({n,s:finalScore(n,p)})).sort((a,b)=>{
+    if(Math.abs(b.s-a.s)>1e-9)return b.s-a.s;
+    return (pizzaMeta[b.n]?.pop||0)-(pizzaMeta[a.n]?.pop||0);
+  });
+  const chosen=rank[0].n;
+  trackEvent('quiz_complete',{pizza:chosen});
+  const pizzaEvent='pizza_'+chosen.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  trackEvent(pizzaEvent);
+  screen.innerHTML=`<div class="eyebrow">TU PIZZA IDEAL</div><h1>${chosen}</h1><p class="muted">La que mejor encaja con lo que buscas hoy.</p>`;
+  screen.appendChild(card(chosen,true));
+  const recs=smartRecommendations(rank);
+  const more=btn('Ver 3 que también encajan contigo',()=>{},true);screen.appendChild(more);
+  const box=document.createElement('div');box.hidden=true;recs.forEach(x=>box.appendChild(card(x.n)));screen.appendChild(box);
+  more.onclick=()=>{box.hidden=!box.hidden;if(!box.hidden)trackEvent('recommendations_open',{pizza:chosen});more.textContent=box.hidden?'Ver 3 que también encajan contigo':'Ocultar alternativas';};
+  const retry=btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:chosen});idx=0;target={};quizAnswers={};render();},true);screen.appendChild(retry);
+
+  const order=document.createElement('a');
+  order.href='https://www.lapizzeriamonzon.com';order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
+  order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
+  order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
   order.innerHTML='<span>Pídela en <strong>www.lapizzeriamonzon.com</strong></span>';
-  order.addEventListener('click',()=>trackEvent('order_web_click',{pizza:rank[0].n}));
-  screen.appendChild(order);
-  const review=document.createElement('a');review.href='https://g.page/r/CRaHslLjK1-MEBE/review';review.target='_blank';review.rel='noopener noreferrer';review.className='primary';review.style.display='flex';review.style.width='100%';review.style.boxSizing='border-box';review.style.flexDirection='column';review.style.alignItems='center';review.style.justifyContent='center';review.style.gap='6px';review.style.textAlign='center';review.style.textDecoration='none';review.style.marginTop='10px';review.innerHTML='<span>Déjanos una reseña en Google</span><span style="font-size:24px;letter-spacing:4px;line-height:1">⭐⭐⭐⭐⭐</span>';review.addEventListener('click',()=>trackEvent('review_click',{pizza:rank[0].n}));screen.appendChild(review)}
+  order.addEventListener('click',()=>trackEvent('order_web_click',{pizza:chosen}));screen.appendChild(order);
 
-
+  const review=document.createElement('a');
+  review.href='https://g.page/r/CRaHslLjK1-MEBE/review';review.target='_blank';review.rel='noopener noreferrer';review.className='primary';
+  review.style.display='flex';review.style.width='100%';review.style.boxSizing='border-box';review.style.flexDirection='column';
+  review.style.alignItems='center';review.style.justifyContent='center';review.style.gap='6px';review.style.textAlign='center';review.style.textDecoration='none';review.style.marginTop='10px';
+  review.innerHTML='<span>Déjanos una reseña en Google</span><span style="font-size:24px;letter-spacing:4px;line-height:1">⭐⭐⭐⭐⭐</span>';
+  review.addEventListener('click',()=>trackEvent('review_click',{pizza:chosen}));screen.appendChild(review);
+}
 
 /* ===== MAIN HOME + 5 LONG-FORM PIZZA GAMES ===== */
 const originalQuizRender = render;
@@ -180,7 +417,7 @@ function showMainHome(){
       </button>
     </div>`;
   document.getElementById('homeQuizV2').addEventListener('click',()=>{
-    idx=0; target={}; trackEvent('quiz_mode_open'); originalQuizRender();
+    idx=0; target={}; quizAnswers={}; trackEvent('quiz_mode_open'); originalQuizRender();
   });
   document.getElementById('homeGamesV2').addEventListener('click',showGamesMenu);
 }
