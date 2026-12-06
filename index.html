@@ -205,6 +205,87 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
   .home-action span{font-size:14px}
 }
 
+
+/* ===== INICIO CON QUIZ ABIERTO ===== */
+.start-extras{
+  margin-top:22px;
+  padding-top:18px;
+  border-top:1px solid #3c3c42;
+}
+.start-extra-title{
+  text-align:center;
+  color:#bbb;
+  font-size:14px;
+  margin-bottom:9px;
+}
+.start-custom-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px;
+  border-radius:17px;
+  border:1px solid #6e542c;
+  background:linear-gradient(145deg,#35291a,#1e1b17);
+  color:#fff;
+  text-align:left;
+  margin-bottom:18px;
+}
+.start-custom-btn .start-emoji{
+  font-size:34px;
+  flex:0 0 auto;
+}
+.start-custom-btn strong{
+  display:block;
+  font-size:17px;
+  margin-bottom:3px;
+}
+.start-custom-btn small{
+  display:block;
+  color:#c8c8cc;
+  font-size:13px;
+  line-height:1.35;
+}
+.start-games-box{
+  border-top:1px solid #34343a;
+  padding-top:16px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:12px;
+  align-items:center;
+}
+.start-games-copy strong{
+  display:block;
+  font-size:15px;
+  margin-bottom:3px;
+}
+.start-games-copy span{
+  display:block;
+  color:#aaa;
+  font-size:13px;
+  line-height:1.35;
+}
+.start-games-btn{
+  min-width:116px;
+  padding:13px 15px;
+  border-radius:14px;
+  border:1px solid #555;
+  background:#242429;
+  color:#fff;
+  font-weight:800;
+  font-size:15px;
+}
+@media(max-width:520px){
+  .start-games-box{
+    grid-template-columns:1fr;
+  }
+  .start-games-btn{
+    width:100%;
+  }
+}
+
+
+body.start-screen #kioskHomeBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -432,7 +513,7 @@ function render(){
   const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[idx];
   screen.innerHTML=`<h2>${q.q}</h2><p class="muted">${isDynamic?'Última pregunta: afina la familia de pizza que realmente te apetece.':'Elige la opción que mejor encaje contigo hoy.'}</p>`;
   q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
-    if(idx===0)trackEvent('quiz_start');
+    if(idx===0){trackEvent('quiz_start');document.body.classList.remove('start-screen');}
     if(isDynamic)quizAnswers.detail=value;
     else quizAnswers[q.k]=value;
     idx++;
@@ -667,62 +748,64 @@ function result(){
 
 
 
-/* ===== PORTADA PRINCIPAL ===== */
+/* ===== INICIO PRINCIPAL ===== */
 function showLandingPage(){
-  document.body.classList.add('home-mode');
+  document.body.classList.remove('home-mode');
+  document.body.classList.add('start-screen');
+
   idx=0;
   target={};
   quizAnswers={};
-  step.textContent='';
+
+  step.textContent='1/6';
   fill.style.width='0%';
 
-  screen.innerHTML=`
-    <div class="home-shell">
-      <button type="button" class="home-action primary-home" id="homeQuizCard">
-        <div class="home-emoji">🍕</div>
-        <div>
-          <strong>¿Cuál de nuestras pizzas encaja más contigo?</strong>
-          <span>Responde unas preguntas y descubre cuál de nuestras pizzas va más contigo.</span>
-        </div>
-      </button>
+  // Renderizar directamente la primera pregunta del quiz.
+  render();
 
-      <button type="button" class="home-action custom-home" id="homeCustomCard">
-        <div class="home-emoji">✨</div>
-        <div>
-          <strong>Te creamos tu pizza al gusto</strong>
-          <span>Elige base, estilo e ingredientes y diseñamos una combinación personalizada para ti.</span>
-        </div>
-      </button>
+  // Añadir las otras dos experiencias debajo de las respuestas.
+  const extra=document.createElement('div');
+  extra.className='start-extras';
 
-      <div class="home-games-block">
-        <div class="home-games-title">¿Ya has pedido? Prueba a jugar mientras esperas tu pizza</div>
-        <button type="button" class="home-games-btn" id="homeGamesCard">🎮 Pizza Games</button>
-      </div>
-    </div>
-  `;
+  const customTitle=document.createElement('div');
+  customTitle.className='start-extra-title';
+  customTitle.textContent='¿Prefieres que creemos una pizza para ti?';
+  extra.appendChild(customTitle);
 
-  document.getElementById('homeQuizCard').onclick=()=>{
+  const customBtn=document.createElement('button');
+  customBtn.type='button';
+  customBtn.className='start-custom-btn';
+  customBtn.innerHTML='<span class="start-emoji">✨</span><span><strong>Te diseñamos tu pizza al gusto</strong><small>Elige base, estilo e ingredientes y creamos una combinación para ti.</small></span>';
+  customBtn.onclick=()=>{
     document.body.classList.remove('home-mode');
-    idx=0; target={}; quizAnswers={};
-    trackEvent('quiz_open_from_home');
-    render();
-  };
-
-  document.getElementById('homeCustomCard').onclick=()=>{
-    document.body.classList.remove('home-mode');
+    document.body.classList.remove('start-screen');
     trackEvent('custom_pizza_open');
     startCustomPizza();
   };
+  extra.appendChild(customBtn);
 
-  document.getElementById('homeGamesCard').onclick=()=>{
+  const gamesBox=document.createElement('div');
+  gamesBox.className='start-games-box';
+  gamesBox.innerHTML='<div class="start-games-copy"><strong>¿Ya has pedido? ¿Estás esperando?</strong><span>Prueba uno de nuestros juegos mientras llega tu pizza.</span></div>';
+
+  const gamesBtn=document.createElement('button');
+  gamesBtn.type='button';
+  gamesBtn.className='start-games-btn';
+  gamesBtn.textContent='🎮 Jugar';
+  gamesBtn.onclick=()=>{
     document.body.classList.remove('home-mode');
+    document.body.classList.remove('start-screen');
     trackEvent('pizza_games_open_from_home');
     showGamesMenu();
   };
 
+  gamesBox.appendChild(gamesBtn);
+  extra.appendChild(gamesBox);
+
+  screen.appendChild(extra);
+
   try{window.scrollTo({top:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
 }
-
 
 /* ===== TE CREAMOS TU PIZZA AL GUSTO ===== */
 let customAnswers={};
