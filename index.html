@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Encuentra tu pizza · La Pizzería Monzón</title>
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DM9M21MJD1"></script>
@@ -303,18 +306,30 @@ function render(){
     idx<6?render():result();
   })));
 
-  // En la pantalla inicial, mostrar acceso a Juegos debajo del quiz.
-  if(idx===0 && typeof showGamesMenu==='function'){
+  if(idx===0){
+    const gamesWrap=document.createElement('div');
+    gamesWrap.style.marginTop='18px';
+    gamesWrap.style.paddingTop='14px';
+    gamesWrap.style.borderTop='1px solid #444';
+
+    const gamesLabel=document.createElement('div');
+    gamesLabel.className='muted';
+    gamesLabel.style.fontSize='13px';
+    gamesLabel.style.textAlign='center';
+    gamesLabel.style.marginBottom='8px';
+    gamesLabel.textContent='¿Prefieres jugar?';
+    gamesWrap.appendChild(gamesLabel);
+
     const gamesBtn=document.createElement('button');
     gamesBtn.type='button';
     gamesBtn.className='pg-secondary';
-    gamesBtn.style.marginTop='16px';
     gamesBtn.textContent='🎮 Juegos';
     gamesBtn.addEventListener('click',()=>{
       trackEvent('pizza_games_open_from_home');
       showGamesMenu();
     });
-    screen.appendChild(gamesBtn);
+    gamesWrap.appendChild(gamesBtn);
+    screen.appendChild(gamesWrap);
   }
 }
 function traitScore(vals,target){
@@ -858,11 +873,29 @@ function supervivenciaPizzaiolo(){
 const KIOSK_IDLE_MS=60000;
 let kioskIdleTimer=null;
 
+function kioskGoHome(){
+  idx=0;
+  target={};
+  quizAnswers={};
+  pgSetTop('Descubre qué pizza encaja contigo','',0);
+  originalQuizRender();
+  try{ window.scrollTo({top:0,behavior:'auto'}); }catch(e){ window.scrollTo(0,0); }
+}
+
 function resetKioskIdleTimer(){
   if(kioskIdleTimer) clearTimeout(kioskIdleTimer);
   kioskIdleTimer=setTimeout(()=>{
     trackEvent('kiosk_idle_reset');
-    showMainHome();
+    kioskGoHome();
+  },KIOSK_IDLE_MS);
+}
+
+['pointerdown','touchstart','click','keydown','scroll'].forEach(evt=>{
+  document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
+});
+
+kioskGoHome();
+resetKioskIdleTimer();
   },KIOSK_IDLE_MS);
 }
 
