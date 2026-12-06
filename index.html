@@ -285,6 +285,28 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
 }
 
 
+
+.quiz-home-intro{
+  text-align:center;
+  margin:2px 0 20px;
+  padding:15px 14px;
+  border-radius:17px;
+  background:linear-gradient(145deg,#2c1a1b,#1d1b1d);
+  border:1px solid #663033;
+}
+.quiz-home-intro strong{
+  display:block;
+  font-size:20px;
+  line-height:1.2;
+  margin-bottom:5px;
+}
+.quiz-home-intro span{
+  display:block;
+  color:#c8c8cc;
+  font-size:13px;
+  line-height:1.4;
+}
+
 body.start-screen #kioskHomeBtn{display:none!important}
 </style>
 </head>
@@ -749,7 +771,13 @@ function showLandingPage(){
   // Renderizar directamente la primera pregunta del quiz.
   render();
 
-  // Añadir las otras dos experiencias debajo de las respuestas.
+  // Encabezado explicativo del recomendador.
+  const quizIntro=document.createElement('div');
+  quizIntro.className='quiz-home-intro';
+  quizIntro.innerHTML='<strong>🍕 Te recomendamos tu pizza ideal de nuestra carta</strong><span>Responde 6 preguntas y acertamos con la que más encaja contigo.</span>';
+  screen.insertBefore(quizIntro,screen.firstChild);
+
+  // Añadir la experiencia de pizza al gusto debajo de las respuestas.
   const extra=document.createElement('div');
   extra.className='start-extras';
 
@@ -769,24 +797,6 @@ function showLandingPage(){
     startCustomPizza();
   };
   extra.appendChild(customBtn);
-
-  const gamesBox=document.createElement('div');
-  gamesBox.className='start-games-box';
-  gamesBox.innerHTML='<div class="start-games-copy"><strong>¿Ya has pedido? ¿Estás esperando?</strong><span>Prueba uno de nuestros juegos mientras llega tu pizza.</span></div>';
-
-  const gamesBtn=document.createElement('button');
-  gamesBtn.type='button';
-  gamesBtn.className='start-games-btn';
-  gamesBtn.textContent='🎮 Jugar';
-  gamesBtn.onclick=()=>{
-    document.body.classList.remove('home-mode');
-    document.body.classList.remove('start-screen');
-    trackEvent('pizza_games_open_from_home');
-    showGamesMenu();
-  };
-
-  gamesBox.appendChild(gamesBtn);
-  extra.appendChild(gamesBox);
 
   screen.appendChild(extra);
 
