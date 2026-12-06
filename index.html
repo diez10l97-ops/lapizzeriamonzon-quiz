@@ -302,6 +302,20 @@ function render(){
     idx++;
     idx<6?render():result();
   })));
+
+  // En la pantalla inicial, mostrar acceso a Juegos debajo del quiz.
+  if(idx===0 && typeof showGamesMenu==='function'){
+    const gamesBtn=document.createElement('button');
+    gamesBtn.type='button';
+    gamesBtn.className='pg-secondary';
+    gamesBtn.style.marginTop='16px';
+    gamesBtn.textContent='🎮 Juegos';
+    gamesBtn.addEventListener('click',()=>{
+      trackEvent('pizza_games_open_from_home');
+      showGamesMenu();
+    });
+    screen.appendChild(gamesBtn);
+  }
 }
 function traitScore(vals,target){
   let total=0,w=0;
@@ -542,27 +556,12 @@ function pgFeedback(title,text,good,nextLabel,nextFn){
   screen.appendChild(pgBtn(nextLabel,nextFn,'primary'));
 }
 function showMainHome(){
-  pgSetTop('Elige tu experiencia','',0);
-  screen.innerHTML=`
-    <div class="pg-mini">LA PIZZERÍA MONZÓN</div>
-    <h1 style="margin-bottom:6px">¿Qué te apetece hacer?</h1>
-    <p class="muted">Descubre tu pizza ideal o entra en Pizza Games.</p>
-    <div class="home-grid">
-      <button type="button" class="home-card" id="homeQuizV2">
-        <div class="home-icon">🍕</div>
-        <strong>¿Qué pizza eres?</strong>
-        <span>Quiz profesional de 6 preguntas.</span>
-      </button>
-      <button type="button" class="home-card" id="homeGamesV2">
-        <div class="home-icon">🎮</div>
-        <strong>Pizza Games</strong>
-        <span>6 juegos distintos · retos · puntos · vidas.</span>
-      </button>
-    </div>`;
-  document.getElementById('homeQuizV2').addEventListener('click',()=>{
-    idx=0; target={}; quizAnswers={}; trackEvent('quiz_mode_open'); originalQuizRender();
-  });
-  document.getElementById('homeGamesV2').addEventListener('click',showGamesMenu);
+  // Inicio de kiosco: abrir directamente el quiz en la primera pregunta.
+  idx=0;
+  target={};
+  quizAnswers={};
+  pgSetTop('Descubre qué pizza encaja contigo','',0);
+  originalQuizRender();
 }
 
 const PG_PRICES={
@@ -634,7 +633,7 @@ function showGamesMenu(){
     b.innerHTML=`<div class="game-icon">${x[0]}</div><strong>${x[1]}</strong><span>${x[2]}</span>`;
     b.onclick=fns[i]; g.appendChild(b);
   });
-  screen.appendChild(pgBtn('Volver al inicio',showMainHome,'secondary'));
+  screen.appendChild(pgBtn('Volver al quiz',showMainHome,'secondary'));
 }
 function pgEnd(title,score,max,detail=''){
   pgAddScore(score,'pizza_game_complete');
@@ -853,6 +852,27 @@ function supervivenciaPizzaiolo(){
     },1000);
   } round();
 }
+
+
+/* ===== MODO KIOSCO · REINICIO POR INACTIVIDAD ===== */
+const KIOSK_IDLE_MS=60000;
+let kioskIdleTimer=null;
+
+function resetKioskIdleTimer(){
+  if(kioskIdleTimer) clearTimeout(kioskIdleTimer);
+  kioskIdleTimer=setTimeout(()=>{
+    trackEvent('kiosk_idle_reset');
+    showMainHome();
+  },KIOSK_IDLE_MS);
+}
+
+// Cualquier interacción reinicia el contador.
+['pointerdown','touchstart','click','keydown'].forEach(evt=>{
+  document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
+});
+
+// Arrancar el contador desde la carga de la página.
+resetKioskIdleTimer();
 
 showMainHome();
 </script>
