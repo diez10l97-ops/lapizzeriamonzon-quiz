@@ -36,7 +36,7 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
 .track{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:16px 0}.fill{height:100%;background:#e12b2b}
 
 
-/* ===== Pizza Games v2 ===== */
+/* ===== Pizza Games · Professional ===== */
 .home-grid,.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .home-card,.game-card{background:#242429;border:1px solid #444;border-radius:18px;padding:17px;color:#fff;text-align:left;cursor:pointer}
 .home-card strong,.game-card strong{display:block;font-size:17px;margin:6px 0}
@@ -138,12 +138,12 @@ const pizzaMeta={
   "Toscana":{cat:"new_special",fam:["meat","longaniza","ceps","goat"],tags:["full","sweet_detail"],pop:5},
   "Suprema":{cat:"new_special",fam:["meat","beef","ham_bacon"],tags:["bbq","full"],pop:5},
   "Sette Formaggi":{cat:"new_special",fam:["cheese","many_cheese"],tags:["strong_cheese","full"],pop:5},
-  "Inferno":{cat:"new_special",fam:["meat","spicy_meat"],tags:["spicy","full"],pop:5}
+  "Inferno":{cat:"new_special",fam:["meat","spicy_meat","longaniza"],tags:["spicy","full"],pop:5}
 };
 
 const familyPairs={
   beef:["Burguer","Suprema"],
-  longaniza:["Monzón","Marquigiana","Toscana"],
+  longaniza:["Monzón","Marquigiana","Toscana","Inferno"],
   ham_bacon:["Jamón","Beicon","Americana","Regina","4 Stagioni","Suprema"],
   spicy_meat:["Diávola","Calabresa","Inferno"],
   many_cheese:["Sette Formaggi","4 Quesos","Bianca"],
@@ -161,7 +161,7 @@ const familyPairs={
 
 const hardCandidateSets={
   beef:["Burguer","Suprema"],
-  longaniza:["Monzón","Marquigiana","Toscana"],
+  longaniza:["Monzón","Marquigiana","Toscana","Inferno"],
   ham_bacon:["Jamón","Beicon","Americana","Regina","Tropical","4 Stagioni","Suprema"],
   spicy_meat:["Diávola","Calabresa","Inferno"],
   many_cheese:["Sette Formaggi","Bianca","4 Quesos"],
@@ -338,38 +338,143 @@ function familyScore(name){
 function styleFeelBonus(name){
   const m=pizzaMeta[name]||{fam:[],tags:[]};
   let bonus=0;
-  if(quizAnswers.feel && m.tags.includes(quizAnswers.feel))bonus+=.06;
-  if(quizAnswers.load==='max' && m.tags.includes('full'))bonus+=.05;
-  if(quizAnswers.load==='light' && (m.cat==='classic'||name==='Margarita'||name==='Jamón'||name==='Beicon'))bonus+=.04;
+
+  // Sensación principal
+  if(quizAnswers.feel && m.tags.includes(quizAnswers.feel)) bonus+=.06;
+
+  // Carga: las nuevas especialidades completas deben destacar.
+  if(quizAnswers.load==='max'){
+    if(m.tags.includes('full')) bonus+=.10;
+    if(m.cat==='new_special' && name!=='Calabresa') bonus+=.08;
+    if(name==='Calabresa') bonus-=.04;
+  }
+
+  if(quizAnswers.load==='full'){
+    if(m.tags.includes('full')) bonus+=.06;
+    if(m.cat==='new_special' && name!=='Calabresa') bonus+=.04;
+  }
+
+  // Si quiere algo sencillo, favorecer clásicas simples y penalizar las muy cargadas.
+  if(quizAnswers.load==='light'){
+    if(m.cat==='classic'||name==='Margarita'||name==='Jamón'||name==='Beicon') bonus+=.05;
+    if(m.tags.includes('full')) bonus-=.06;
+    if(m.cat==='new_special' && name!=='Calabresa') bonus-=.05;
+  }
+
   return bonus;
 }
 function commercialScore(name){
   const pop=(pizzaMeta[name]?.pop||3)/5;
   return pop;
 }
-function finalScore(name,p){
+
+function crossRuleBonus(name){
+  let b=0;
+  const d=quizAnswers.detail;
+  const f=quizAnswers.feel;
+  const l=quizAnswers.load;
+  const a=quizAnswers.adventure;
+
+  // Longaniza + picante = Inferno claramente.
+  if(d==='longaniza' && f==='spicy'){
+    if(name==='Inferno') b+=.35;
+    else if(name==='Diávola') b+=.12;
+    else if(['Monzón','Marquigiana','Toscana'].includes(name)) b-=.03;
+  }
+
+  // Longaniza + dulce-salado: Toscana / Marquigiana.
+  if(d==='longaniza' && f==='sweet'){
+    if(name==='Toscana') b+=.20;
+    if(name==='Marquigiana') b+=.12;
+    if(name==='Monzón') b-=.05;
+  }
+
+  // Ternera: muy completa => Suprema; equilibrada => Burguer.
+  if(d==='beef'){
+    if((l==='max'||l==='full') && name==='Suprema') b+=.20;
+    if(l==='balanced' && name==='Burguer') b+=.16;
+    if(l==='light' && name==='Burguer') b+=.08;
+  }
+
+  // Quesos: top/muy completa => Sette; cremosa/dulce => Bianca; clásica => 4 Quesos.
+  if(d==='many_cheese' && (l==='max'||a==='top') && name==='Sette Formaggi') b+=.20;
+  if((d==='creamy_cheese'||f==='sweet') && name==='Bianca') b+=.14;
+  if(d==='classic_cheese' && (a==='known'||quizAnswers.style==='popular') && name==='4 Quesos') b+=.15;
+
+  // Ceps: Toscana si se busca más completa; Monzón si se busca más simple.
+  if(d==='ceps'){
+    if((l==='max'||l==='full') && name==='Toscana') b+=.18;
+    if((l==='light'||l==='balanced') && name==='Monzón') b+=.14;
+  }
+
+  // Queso de cabra: Calabresa por dulce-salado; Toscana por muy completa; Marquigiana en equilibrio.
+  if(d==='goat'){
+    if(f==='sweet' && name==='Calabresa') b+=.18;
+    if((l==='max'||l==='full') && name==='Toscana') b+=.15;
+    if(l==='balanced' && name==='Marquigiana') b+=.12;
+  }
+
+  return b;
+}
+function affinityScore(name,p){
   target=buildQuizTarget();
+  return traitScore(p.s,target)*.48
+    + familyScore(name)*.30
+    + categoryScore(name)*.17
+    + commercialScore(name)*.05
+    + styleFeelBonus(name)
+    + crossRuleBonus(name);
+}
+function finalScore(name,p){
   if(!allowedByDynamicDetail(name)) return -999;
-  return traitScore(p.s,target)*.48 + familyScore(name)*.30 + categoryScore(name)*.17 + commercialScore(name)*.05 + styleFeelBonus(name);
+  return affinityScore(name,p);
 }
 function smartRecommendations(rank){
   const winner=rank[0].n;
-  const wm=pizzaMeta[winner]||{fam:[],cat:''};
   const recs=[];
-  let candidates=rank.slice(1).filter(x=>x.s>-900);
-  if(candidates.length<3) candidates=rank.slice(1);
-  // 1) close relative in same family.
-  let same=candidates.find(x=> (pizzaMeta[x.n]?.fam||[]).some(f=>wm.fam.includes(f)));
-  if(same)recs.push(same);
-  // 2) similar commercial/category position but different family.
-  let alt=candidates.find(x=>!recs.some(r=>r.n===x.n) && pizzaMeta[x.n]?.cat===wm.cat && !(pizzaMeta[x.n]?.fam||[]).some(f=>wm.fam.includes(f)));
-  if(alt)recs.push(alt);
-  // 3) best remaining overall.
-  for(const x of candidates){
-    if(recs.length>=4)break;
-    if(!recs.some(r=>r.n===x.n))recs.push(x);
-  }
-  return recs.slice(0,4);
+  const add=(name)=>{
+    if(!name || name===winner || recs.includes(name) || !pizzas[name] || recs.length>=4) return;
+    recs.push(name);
+  };
+
+  // Para recomendar NO usamos el filtro duro de la ganadora.
+  const recRank=Object.entries(pizzas)
+    .filter(([n])=>n!==winner)
+    .map(([n,p])=>({n,s:affinityScore(n,p)}))
+    .sort((a,b)=>b.s-a.s);
+
+  const detail=quizAnswers.detail;
+  const feel=quizAnswers.feel;
+  const fam=quizAnswers.family;
+
+  // 1) Primero: alternativas directas de la familia/ingrediente protagonista.
+  const direct=(familyPairs[detail]||hardCandidateSets[detail]||[]);
+  direct
+    .filter(n=>n!==winner)
+    .sort((a,b)=>(recRank.find(x=>x.n===b)?.s||0)-(recRank.find(x=>x.n===a)?.s||0))
+    .forEach(add);
+
+  // 2) Después: respetar la sensación elegida.
+  const feelMatch=(n)=>{
+    const m=pizzaMeta[n]||{fam:[],tags:[]};
+    if(feel==='spicy') return m.tags.includes('spicy') || m.fam.includes('spicy_meat');
+    if(feel==='sweet') return m.tags.includes('sweet') || m.tags.includes('sweet_detail');
+    if(feel==='creamy') return m.tags.includes('creamy') || m.fam.includes('creamy_cheese');
+    if(feel==='fresh') return m.tags.includes('fresh') || m.fam.includes('fresh_green');
+    if(feel==='intense') return (pizzas[n]?.s?.[0]||0)>=4;
+    return false;
+  };
+  recRank.filter(x=>feelMatch(x.n)).forEach(x=>add(x.n));
+
+  // 3) Mantener, si queda hueco, la familia general elegida.
+  recRank
+    .filter(x=>fam==='neutral' || (pizzaMeta[x.n]?.fam||[]).includes(fam))
+    .forEach(x=>add(x.n));
+
+  // 4) Relleno final solo por afinidad global.
+  recRank.forEach(x=>add(x.n));
+
+  return recs.slice(0,4).map(n=>({n,s:recRank.find(x=>x.n===n)?.s||0}));
 }
 function card(name,main=false){
   const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');
@@ -410,11 +515,11 @@ function result(){
   review.addEventListener('click',()=>trackEvent('review_click',{pizza:chosen}));screen.appendChild(review);
 }
 
-/* ===== MAIN HOME + 5 LONG-FORM PIZZA GAMES ===== */
+
+/* ===== MAIN HOME + 6 PROFESSIONAL PIZZA GAMES ===== */
 const originalQuizRender = render;
+
 function pgSetTop(sub, stepText='', pct=0){
-  const subtitleEl=document.querySelector('header .muted');
-  if(subtitleEl) subtitleEl.textContent=sub;
   step.textContent=stepText;
   fill.style.width=pct+'%';
 }
@@ -426,6 +531,16 @@ function pgBtn(text,fn,kind='choice'){
   b.addEventListener('click',fn);
   return b;
 }
+function pgShuffle(a){
+  const x=[...a];
+  for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}
+  return x;
+}
+function pgFeedback(title,text,good,nextLabel,nextFn){
+  screen.innerHTML=`<div class="pg-mini">${good?'✅ ACIERTO':'💥 RESULTADO'}</div>
+  <div class="pg-title">${title}</div><div class="pg-box">${text}</div>`;
+  screen.appendChild(pgBtn(nextLabel,nextFn,'primary'));
+}
 function showMainHome(){
   pgSetTop('Elige tu experiencia','',0);
   screen.innerHTML=`
@@ -436,12 +551,12 @@ function showMainHome(){
       <button type="button" class="home-card" id="homeQuizV2">
         <div class="home-icon">🍕</div>
         <strong>¿Qué pizza eres?</strong>
-        <span>El quiz profesional de 6 preguntas.</span>
+        <span>Quiz profesional de 6 preguntas.</span>
       </button>
       <button type="button" class="home-card" id="homeGamesV2">
         <div class="home-icon">🎮</div>
         <strong>Pizza Games</strong>
-        <span>5 juegos largos con varias rondas.</span>
+        <span>6 juegos distintos · retos · puntos · vidas.</span>
       </button>
     </div>`;
   document.getElementById('homeQuizV2').addEventListener('click',()=>{
@@ -450,32 +565,74 @@ function showMainHome(){
   document.getElementById('homeGamesV2').addEventListener('click',showGamesMenu);
 }
 
-const PG_ING=['Mozzarella','Tomate','Pepperoni','Jamón','Champiñón','Piña','Gorgonzola','Cebolla','Rúcula','Trufa','Miel','Atún','Aceitunas','Bacon','Jalapeño','Parmesano','Queso de cabra','Sobrasada'];
-let pgGlobalScore=0;
+const PG_PRICES={
+  "Margarita":9,"Jamón":10,"Beicon":10,"Regina":10.5,"Tropical":10.5,"Sofía":11,"Vegetariana":11,
+  "Americana":12,"4 Quesos":12,"Barbacoa":12,"Carbonara":12,"4 Stagioni":12,
+  "Diávola":12,"Trufa":12,"Monzón":12.5,"Marquigiana":12.5,"Calabresa":12.5,
+  "Burguer":13.5,"Ibérica":13.5,"Bianca":13.5,"Tartufata":13.5,
+  "Sette Formaggi":14.5,"Inferno":14.5,"Toscana":14.5,"Suprema":15.5
+};
 
+const PG_REAL_ING=[
+ "Tomate","Mozzarella","Beicon","Jamón york","Huevo","Provolone","Gorgonzola","Parmesano","Frankfurt","Salsa BBQ",
+ "Carbonara","Albahaca fresca","Champiñones","Piña","Atún","Cebolla","Olivas negras","Alcachofas","Longaniza","Ceps",
+ "Queso de cabra","Chorizo picante","Scamorza ahumada","Crema de trufa","Cebolla caramelizada","Tomates cherry",
+ "Burguer 100% vacuno","Queso manchego","Jamón ibérico","Rúcula"
+];
+
+const PG_PIZZA_INGS={
+ "Americana":["Tomate","Mozzarella","Beicon","Jamón york","Huevo"],
+ "4 Quesos":["Tomate","Mozzarella","Provolone","Gorgonzola","Parmesano"],
+ "Barbacoa":["Tomate","Mozzarella","Frankfurt","Beicon","Salsa BBQ"],
+ "Carbonara":["Mozzarella","Carbonara","Beicon","Parmesano"],
+ "Margarita":["Tomate","Mozzarella","Albahaca fresca"],
+ "Jamón":["Tomate","Mozzarella","Jamón york","Provolone"],
+ "Beicon":["Tomate","Mozzarella","Beicon","Provolone"],
+ "Regina":["Tomate","Mozzarella","Jamón york","Champiñones"],
+ "Tropical":["Tomate","Mozzarella","Piña","Jamón york"],
+ "Sofía":["Tomate","Mozzarella","Atún","Cebolla"],
+ "Vegetariana":["Tomate","Mozzarella","Olivas negras"],
+ "4 Stagioni":["Tomate","Mozzarella","Champiñones","Jamón york","Atún","Alcachofas"],
+ "Monzón":["Tomate","Mozzarella","Longaniza","Ceps"],
+ "Marquigiana":["Tomate","Mozzarella","Longaniza","Cebolla","Queso de cabra"],
+ "Diávola":["Tomate","Mozzarella","Chorizo picante","Gorgonzola"],
+ "Trufa":["Tomate","Mozzarella","Scamorza ahumada","Crema de trufa"],
+ "Burguer":["Tomate","Mozzarella","Cebolla caramelizada","Tomates cherry","Burguer 100% vacuno","Queso manchego"],
+ "Ibérica":["Tomate","Mozzarella","Jamón ibérico","Parmesano","Rúcula"],
+ "Bianca":["Mozzarella","Gorgonzola","Queso de cabra","Scamorza ahumada"],
+ "Tartufata":["Mozzarella","Crema de trufa","Champiñones","Huevo","Parmesano"],
+ "Calabresa":["Mozzarella","Queso de cabra"],
+ "Toscana":["Tomate","Mozzarella","Longaniza","Queso de cabra","Ceps","Cebolla caramelizada","Parmesano"],
+ "Suprema":["Tomate","Mozzarella","Burguer 100% vacuno","Beicon","Cebolla caramelizada","Queso de cabra","Salsa BBQ"],
+ "Sette Formaggi":["Tomate","Mozzarella","Provolone","Gorgonzola","Queso de cabra","Scamorza ahumada","Parmesano"],
+ "Inferno":["Tomate","Mozzarella","Chorizo picante","Longaniza","Gorgonzola","Tomates cherry","Cebolla caramelizada"]
+};
+
+let pgGlobalScore=0;
 function pgAddScore(v,eventName='pizza_game_points'){
-  const n=Math.max(0,Math.round(v||0));
-  pgGlobalScore+=n;
+  const n=Math.max(0,Math.round(v||0)); pgGlobalScore+=n;
   trackEvent(eventName,{points:n,total:pgGlobalScore});
 }
 function showGamesMenu(){
   pgSetTop('Pizza Games',`${pgGlobalScore} pts`,0);
   trackEvent('pizza_games_open');
   const games=[
-    ['👨‍🍳','Pizzaiolo Challenge','5 clientes · construir pizzas · duelo IA'],
-    ['🧠','Pizza Master Quiz','12 pruebas · pistas · cultura · precios'],
-    ['🎰','Pizza Chaos','8 rondas · restricciones · decisiones locas'],
-    ['🏆','Supervivencia Pizzaiolo','3 vidas · dificultad creciente'],
-    ['🥳','Pizza Party','10 dilemas · perfil pizzero']
+    ['🚔','Pizza o crimen','10 casos · combinaciones locas · veredicto'],
+    ['🧪','Crea la pizza perfecta','30 ingredientes · equilibrio · puntuación'],
+    ['🧑‍🍳','Cliente imposible','6 clientes · pistas · carta real'],
+    ['⚔️','Duelo Pizzaiolo','8 duelos · comparaciones · eliminatorias'],
+    ['🎰','Ruleta del caos','8 reglas aleatorias · decisiones rápidas'],
+    ['🏆','Supervivencia Pizzaiolo','3 vidas · cronómetro · dificultad creciente']
   ];
-  screen.innerHTML=`<div class="pg-mini">5 JUEGOS COMPLETOS</div><div class="pg-title">Pizza Games 🎮</div>
-    <p class="muted">Ahora cada juego dura varias rondas y tiene su propio final.</p><div class="games-grid" id="gamesGrid"></div>`;
+  screen.innerHTML=`<div class="pg-mini">6 JUEGOS</div><div class="pg-title">Pizza Games 🎮</div>
+  <p class="muted">Cada juego funciona distinto. Todos se juegan desde este móvil.</p>
+  <div class="games-grid" id="gamesGrid"></div>`;
   const g=document.getElementById('gamesGrid');
+  const fns=[pizzaOCrimen,creaPizzaPerfecta,clienteImposible,dueloPizzaiolo,ruletaCaos,supervivenciaPizzaiolo];
   games.forEach((x,i)=>{
-    const b=document.createElement('button');b.type='button';b.className='game-card';
+    const b=document.createElement('button'); b.type='button'; b.className='game-card';
     b.innerHTML=`<div class="game-icon">${x[0]}</div><strong>${x[1]}</strong><span>${x[2]}</span>`;
-    b.addEventListener('click',()=>[pizzaioloChallenge,pizzaMasterQuiz,pizzaChaos,survivalPizzaiolo,pizzaParty][i]());
-    g.appendChild(b);
+    b.onclick=fns[i]; g.appendChild(b);
   });
   screen.appendChild(pgBtn('Volver al inicio',showMainHome,'secondary'));
 }
@@ -486,187 +643,215 @@ function pgEnd(title,score,max,detail=''){
   if(pct>=90)rank='Leyenda Pizzaiola';
   else if(pct>=75)rank='Maestro Pizzaiolo';
   else if(pct>=55)rank='Pizzaiolo Pro';
-  screen.innerHTML=`<div class="pg-center"><div class="pg-mini">RESULTADO FINAL</div><div class="pg-big">${score}</div>
-    <div class="muted">de ${max} puntos</div><h2>${rank}</h2>${detail?`<p class="muted">${detail}</p>`:''}</div>`;
-  screen.appendChild(pgBtn('Jugar otra vez',()=>{},'secondary'));
-  const replay=screen.lastElementChild;
-  replay.onclick=()=>{ const t=title; if(t.includes('Challenge'))pizzaioloChallenge(); else if(t.includes('Master'))pizzaMasterQuiz(); else if(t.includes('Chaos'))pizzaChaos(); else if(t.includes('Supervivencia'))survivalPizzaiolo(); else pizzaParty(); };
+  screen.innerHTML=`<div class="pg-center"><div class="pg-mini">RESULTADO FINAL</div>
+  <div class="pg-big">${score}</div><div class="muted">de ${max} puntos</div>
+  <h2>${rank}</h2><p class="muted">${detail}</p></div>`;
   screen.appendChild(pgBtn('Volver a Pizza Games',showGamesMenu,'primary'));
 }
 
-/* 1) PIZZAIOLO CHALLENGE */
-function pizzaioloChallenge(){
-  trackEvent('pizzaiolo_challenge_start');
-  const clients=[
-    {name:'Marta',emoji:'🍄',text:'Quiero algo gourmet, con setas, cremoso y sin carne.',must:['Trufa','Champiñón'],avoid:['Bacon','Jamón','Pepperoni'],max:5},
-    {name:'Dani',emoji:'🔥',text:'Quiero carne, picante y bastante completa.',must:['Jalapeño'],meat:true,max:5},
-    {name:'Lucía',emoji:'🍯',text:'Quiero un contraste dulce-salado y queso potente.',must:['Miel','Gorgonzola'],max:5},
-    {name:'Álex',emoji:'🧀',text:'Quiero una pizza muy quesera, sin tomate y máximo 4 ingredientes.',must:['Mozzarella','Parmesano'],avoid:['Tomate'],max:4},
-    {name:'Nora',emoji:'🌿',text:'Quiero vegetal, fresca y sin carne. Algo ligero.',must:['Rúcula'],avoid:['Bacon','Jamón','Pepperoni'],max:4}
-  ];
-  let round=0,total=0;
-  function playClient(){
-    if(round>=clients.length){pgEnd('Pizzaiolo Challenge',total,500,'Has atendido a 5 clientes con exigencias distintas.');return}
-    const c=clients[round], picked=[];
-    pgSetTop('Pizzaiolo Challenge',`${round+1}/5`,round/5*100);
-    screen.innerHTML=`<div class="pg-mini">CLIENTE ${round+1}</div><div class="pg-title">${c.emoji} ${c.name}</div>
-      <div class="pg-box">“${c.text}”</div><div id="pcChips" class="pg-row"></div>
-      <button id="pcServe" class="pg-primary">Servir pizza</button>`;
-    const box=document.getElementById('pcChips');
-    PG_ING.forEach(x=>{
-      const b=document.createElement('button');b.type='button';b.className='pg-chip';b.textContent=x;
-      b.addEventListener('click',()=>{
-        if(picked.includes(x)){picked.splice(picked.indexOf(x),1);b.classList.remove('sel')}
-        else if(picked.length<6){picked.push(x);b.classList.add('sel')}
-      });
-      box.appendChild(b);
+/* 1 · PIZZA O CRIMEN */
+function pizzaOCrimen(){
+  trackEvent('pizza_crime_start');
+  const bank=pgShuffle([
+    {t:'Pizza con pera, gorgonzola y nueces',v:'pizza',why:'Rara, pero el dulce de la pera combina muy bien con un queso azul.'},
+    {t:'Pizza con chocolate, atún y olivas',v:'crimen',why:'Aquí chocan dulce, pescado y salmuera sin una lógica clara.'},
+    {t:'Pizza con sobrasada, queso de cabra y miel',v:'pizza',why:'Tiene lógica: grasa, queso y contraste dulce. Es la idea de nuestra Calabresa.'},
+    {t:'Pizza con plátano, chorizo picante y nata',v:'crimen',why:'Puede existir, pero el conjunto queda demasiado desordenado para el veredicto de la casa.'},
+    {t:'Pizza con jamón ibérico, rúcula y parmesano',v:'pizza',why:'Combinación clásica de salado, fresco y queso curado. Es la base de nuestra Ibérica.'},
+    {t:'Pizza con piña, gorgonzola y aceite picante',v:'pizza',why:'Dulce + queso fuerte + picante puede funcionar si está bien equilibrado.'},
+    {t:'Pizza con café, atún y cebolla',v:'crimen',why:'El café aporta amargor y aroma que aquí no encaja con el atún.'},
+    {t:'Pizza con trufa, champiñones, huevo y parmesano',v:'pizza',why:'Perfil muy coherente, cremoso y de setas. Muy cercano a Tartufata.'},
+    {t:'Pizza con sandía, frankfurt y gorgonzola',v:'crimen',why:'Demasiada agua, dulzor y sabores intensos compitiendo entre sí.'},
+    {t:'Pizza con longaniza, ceps y queso de cabra',v:'pizza',why:'Carne + seta + queso: combinación potente y muy lógica.'},
+    {t:'Pizza con miel, anchoa y chile',v:'pizza',why:'Dulce, salado y picante es una combinación real y potente.'},
+    {t:'Pizza con kiwi, carbonara y atún',v:'crimen',why:'Acidez, salsa cremosa y pescado forman un conjunto poco equilibrado.'}
+  ]).slice(0,10);
+  let n=0,score=0;
+  function round(){
+    if(n>=bank.length){pgEnd('Pizza o crimen',score,1000,'10 veredictos completados.');return}
+    const q=bank[n]; pgSetTop('Pizza o crimen',`${n+1}/10`,n*10);
+    screen.innerHTML=`<div class="pg-mini">CASO ${n+1}</div><div class="pg-title">🚔 ¿Pizza o crimen?</div>
+    <div class="pg-box" style="font-size:18px">${q.t}</div>`;
+    ['🍕 Pizza','🚔 Crimen'].forEach((lab,i)=>{
+      screen.appendChild(pgBtn(lab,()=>{
+        const pick=i===0?'pizza':'crimen', ok=pick===q.v;
+        if(ok)score+=100;
+        pgFeedback(ok?'Buen criterio':'Veredicto de la casa',`${ok?'Has acertado. ':'No pasa nada: aquí manda el gusto. '}${q.why}`,ok,'Siguiente caso',()=>{n++;round()});
+      }));
     });
-    document.getElementById('pcServe').addEventListener('click',()=>{
-      let pts=20;
-      c.must.forEach(x=>{if(picked.includes(x))pts+=15});
-      if(c.avoid && !picked.some(x=>c.avoid.includes(x)))pts+=20;
-      if(c.meat && picked.some(x=>['Bacon','Jamón','Pepperoni','Sobrasada'].includes(x)))pts+=20;
-      if(picked.length>0 && picked.length<=c.max)pts+=15;
-      if(picked.includes('Mozzarella')||picked.includes('Queso de cabra')||picked.includes('Gorgonzola'))pts+=10;
-      pts=Math.min(100,pts); total+=pts;
-      trackEvent('pizzaiolo_client_result',{round:round+1,score:pts});
-      screen.innerHTML=`<div class="pg-title">Resultado del cliente</div><div class="pg-stats">
-        <div><strong>${pts}</strong><div class="muted">Puntos</div></div>
-        <div><strong>${picked.length}</strong><div class="muted">Ingredientes</div></div>
-        <div><strong>${pts>=80?'✅':'🟡'}</strong><div class="muted">Encaje</div></div></div>
-        <div class="pg-box">${pts>=90?'Perfecto. Has entendido al cliente.':pts>=70?'Buena pizza, aunque podía afinarse más.':'El cliente no está del todo convencido.'}</div>`;
-      screen.appendChild(pgBtn(round<clients.length-1?'Siguiente cliente':'Ver resultado final',()=>{round++;playClient()},'primary'));
-    });
-  } playClient();
+  } round();
 }
 
-/* 2) PIZZA MASTER QUIZ */
-function pizzaMasterQuiz(){
-  trackEvent('pizza_master_start');
-  const qs=[
-    {type:'ingredient',q:'Pista 1: soy un queso. Pista 2: tengo vetas azuladas.',o:['Gorgonzola','Mozzarella','Parmesano','Provolone'],c:0},
-    {type:'mystery',q:'Tomate + mozzarella + albahaca. ¿Qué pizza clásica es?',o:['Margarita','Carbonara','Barbacoa','4 Quesos'],c:0},
-    {type:'vf',q:'La pizza napolitana tradicional se cocina muy rápido a temperatura muy alta.',o:['Verdadero','Falso'],c:0},
-    {type:'world',q:'¿Qué ciudad se asocia especialmente con la pizza napolitana?',o:['Nápoles','Milán','Florencia','Roma'],c:0},
-    {type:'price',q:'Pizza gourmet con vacuno, beicon, cebolla caramelizada y queso de cabra. ¿Precio más plausible?',o:['6 €','9 €','13,50 €','22 €'],c:2},
-    {type:'ingredient',q:'Soy vegetal, verde y suelo añadirme fresca al final. ¿Quién soy?',o:['Rúcula','Pepperoni','Bacon','Atún'],c:0},
-    {type:'world',q:'¿Qué estilo es famoso por una base profunda y gruesa?',o:['Chicago deep-dish','Napolitana','Romana fina','Marinara'],c:0},
-    {type:'vf',q:'El gorgonzola es un queso italiano.',o:['Verdadero','Falso'],c:0},
-    {type:'mystery',q:'Trufa + nata + champiñones + parmesano. ¿Qué perfil describe mejor esta pizza?',o:['Gourmet y cremosa','Muy ligera','Marina','Dulce de postre'],c:0},
-    {type:'price',q:'Una pizza clásica con 3 ingredientes suele costar menos que una especial con 7 ingredientes.',o:['Verdadero','Falso'],c:0},
-    {type:'ingredient',q:'Doy dulzor y combino especialmente bien con queso de cabra. ¿Qué soy?',o:['Miel','Atún','Jalapeño','Aceituna'],c:0},
-    {type:'mystery',q:'Carne + picante + gorgonzola + aceite picante. ¿Qué perfil domina?',o:['Intenso y picante','Suave','Vegetariano','Marino'],c:0}
-  ];
-  let n=0,total=0,streak=0;
-  function next(){
-    if(n>=qs.length){pgEnd('Pizza Master Quiz',total,1200,`Mejor racha: sigue intentando superar tu puntuación.`);return}
-    const q=qs[n];
-    pgSetTop('Pizza Master Quiz',`${n+1}/12`,n/12*100);
-    screen.innerHTML=`<div class="pg-scoreline"><div class="pg-mini">${q.type.toUpperCase()}</div><span class="pg-badge">🔥 ${streak}</span></div>
-      <div class="pg-title">Pregunta ${n+1}</div><div class="pg-box">${q.q}</div><div id="pmOpts"></div>`;
-    const b=document.getElementById('pmOpts');
-    q.o.forEach((x,i)=>b.appendChild(pgBtn(x,()=>{
-      const ok=i===q.c; streak=ok?streak+1:0; const pts=ok?100+Math.min(40,(streak-1)*10):0; total+=pts;
-      trackEvent('pizza_master_answer',{round:n+1,correct:ok?1:0,points:pts});
-      n++;next();
-    })));
-  } next();
-}
-
-/* 3) PIZZA CHAOS */
-function pizzaChaos(){
-  trackEvent('pizza_chaos_start');
-  const rounds=[
-    {kind:'crime',title:'¿Pizza o crimen?',text:'Piña + jalapeño + miel + mozzarella',opts:['Pizza','Crimen'],c:0},
-    {kind:'rule',title:'Ruleta del caos',text:'Regla: sin queso',opts:['Tomate + jamón + rúcula','Mozzarella + jamón','4 Quesos','Carbonara'],c:0},
-    {kind:'rule',title:'Ruleta del caos',text:'Regla: solo 3 ingredientes',opts:['Tomate + mozzarella + albahaca','Tomate + mozzarella + jamón + bacon','7 quesos','Suprema completa'],c:0},
-    {kind:'crime',title:'¿Pizza o crimen?',text:'Atún + chocolate + plátano + gorgonzola',opts:['Pizza','Crimen'],c:1},
-    {kind:'rule',title:'Ruleta del caos',text:'Regla: debe llevar algo dulce',opts:['Sobrasada + cabra + miel','Atún + cebolla','Margarita','Diávola'],c:0},
-    {kind:'choice',title:'Salva la pizza',text:'Solo puedes quitar un ingrediente: pizza con mozzarella, trufa, miel, atún y parmesano.',opts:['Quitar atún','Quitar trufa','Quitar parmesano','Quitar mozzarella'],c:0},
-    {kind:'rule',title:'Ruleta del caos',text:'Regla: vegetariana',opts:['Tomate + mozzarella + vegetales','Barbacoa','Americana','Pepperoni'],c:0},
-    {kind:'choice',title:'Combinación imposible',text:'Debes usar miel. ¿Qué acompañamiento elegirías?',opts:['Queso de cabra','Atún','Pepperoni','Aceituna'],c:0}
-  ];
-  let n=0,total=0;
-  function next(){
-    if(n>=rounds.length){pgEnd('Pizza Chaos',total,800,'Has completado las 8 rondas de caos.');return}
-    const r=rounds[n];pgSetTop('Pizza Chaos',`${n+1}/8`,n/8*100);
-    screen.innerHTML=`<div class="pg-mini">${r.kind.toUpperCase()}</div><div class="pg-title">${r.title} 🎰</div><div class="pg-box">${r.text}</div><div id="chaosOptsV2"></div>`;
-    r.opts.forEach((x,i)=>document.getElementById('chaosOptsV2').appendChild(pgBtn(x,()=>{const ok=i===r.c;total+=ok?100:10;trackEvent('pizza_chaos_round',{round:n+1,correct:ok?1:0});n++;next()})));
-  }next();
-}
-
-/* 4) SUPERVIVENCIA PIZZAIOLO */
-function survivalPizzaiolo(){
-  trackEvent('survival_start');
-  let lives=3,level=1,score=0,used=[];
-  const pool=[
-    ['¿Gorgonzola es queso?',['Sí','No'],0],
-    ['¿Rúcula es vegetal?',['Sí','No'],0],
-    ['¿Jalapeño suele picar?',['Sí','No'],0],
-    ['¿Qué encaja mejor con miel?',['Queso de cabra','Atún'],0],
-    ['Cliente quiere sin carne. ¿Cuál evitarías?',['Bacon','Champiñón'],0],
-    ['Regla: sin tomate. ¿Qué opción encaja?',['Bianca','Margarita'],0],
-    ['¿Qué suele ser más gourmet?',['Trufa','Frankfurt'],0],
-    ['¿Cuál suele ser más cargada?',['Suprema','Margarita'],0],
-    ['¿Qué ciudad se asocia con la pizza napolitana?',['Nápoles','París'],0],
-    ['¿Qué ingrediente es una seta?',['Champiñón','Pepperoni'],0],
-    ['¿Qué aporta dulzor?',['Miel','Rúcula'],0],
-    ['¿Qué opción es vegetariana?',['Verduras + mozzarella','Bacon + jamón'],0]
-  ];
-  function go(){
-    if(lives<=0||level>20){pgEnd('Supervivencia Pizzaiolo',score,500,`Has alcanzado el nivel ${level-1}.`);return}
-    if(used.length===pool.length)used=[];
-    let choices=pool.map((_,i)=>i).filter(i=>!used.includes(i));
-    const qi=choices[Math.floor(Math.random()*choices.length)];used.push(qi);
-    const q=pool[qi];
-    pgSetTop('Supervivencia Pizzaiolo',`Nivel ${level} · ${'❤️'.repeat(lives)}`,Math.min(100,(level-1)/20*100));
-    screen.innerHTML=`<div class="pg-mini">NIVEL ${level}</div><div class="pg-title">Supervivencia 🏆</div><div class="pg-box">${q[0]}</div><div id="survV2"></div>`;
-    q[1].forEach((x,i)=>document.getElementById('survV2').appendChild(pgBtn(x,()=>{
-      const ok=i===q[2];
-      if(ok){score+=25+(level>10?10:0);level++} else lives--;
-      trackEvent('survival_round',{level,correct:ok?1:0,lives});
-      go();
-    })));
-  }go();
-}
-
-/* 5) PIZZA PARTY */
-function pizzaParty(){
-  trackEvent('pizza_party_start');
-  const qs=[
-    ['¿Piña en la pizza?',['Sí, sin problema','Depende','Jamás']],
-    ['¿Cuál te representa más?',['Mucho queso','Mucho picante','Carne','Vegetales']],
-    ['Si te obligan a elegir…',['Clásica','Gourmet','Muy cargada','Rara pero interesante']],
-    ['¿Qué harías con una pizza con miel?',['La pruebo','Solo con queso','Paso']],
-    ['¿Tu límite de picante?',['Nada','Suave','Fuerte','Inferno']],
-    ['¿Qué te da más curiosidad?',['Trufa','7 quesos','Piña picante','Sobrasada y miel']],
-    ['¿Qué quitarías primero?',['Cebolla','Aceitunas','Champiñón','Piña']],
-    ['¿Qué elegirías para compartir?',['Clásicas','Variadas','Picantes','Gourmet']],
-    ['¿Qué valoras más?',['Sabor','Cantidad','Originalidad','Precio']],
-    ['¿Cómo terminas una cena de pizza?',['Otra porción','Postre','Café','No puedo más']]
-  ];
-  let n=0,adventure=0,classic=0,intense=0;
-  function next(){
-    if(n>=qs.length){
-      let profile='Explorador Pizzero';
-      if(classic>adventure&&classic>intense)profile='Purista Pizzero';
-      else if(intense>adventure)profile='Adicto a la Intensidad';
-      screen.innerHTML=`<div class="pg-center"><div class="pg-mini">TU PERFIL</div><div class="pg-big">🍕</div><h2>${profile}</h2><p class="muted">Has completado los 10 dilemas.</p></div>`;
-      pgAddScore(100,'pizza_party_complete');
-      screen.appendChild(pgBtn('Jugar otra vez',pizzaParty,'secondary'));
-      screen.appendChild(pgBtn('Volver a Pizza Games',showGamesMenu,'primary'));
-      return;
+/* 2 · CREA LA PIZZA PERFECTA */
+function creaPizzaPerfecta(){
+  trackEvent('pizza_creator_start');
+  let picked=[];
+  pgSetTop('Crea la pizza perfecta','0/30 ingredientes',0);
+  screen.innerHTML=`<div class="pg-mini">LABORATORIO</div><div class="pg-title">🧪 Crea la pizza perfecta</div>
+  <p class="muted">Elige entre 3 y 7 ingredientes. La puntuaremos por equilibrio, coherencia y parecido con nuestra carta.</p>
+  <div id="creatorChips" class="pg-row"></div>
+  <button id="creatorScore" class="pg-primary">Puntuar mi pizza</button>`;
+  const box=document.getElementById('creatorChips');
+  PG_REAL_ING.forEach(x=>{
+    const b=document.createElement('button'); b.type='button'; b.className='pg-chip'; b.textContent=x;
+    b.onclick=()=>{
+      if(picked.includes(x)){picked=picked.filter(y=>y!==x);b.classList.remove('sel')}
+      else if(picked.length<7){picked.push(x);b.classList.add('sel')}
+      step.textContent=`${picked.length}/7 elegidos`;
+    }; box.appendChild(b);
+  });
+  document.getElementById('creatorScore').onclick=()=>{
+    if(picked.length<3){alert('Elige al menos 3 ingredientes.');return}
+    let score=45;
+    if(picked.includes('Tomate'))score+=8;
+    if(picked.includes('Mozzarella'))score+=10;
+    if(picked.length>=4&&picked.length<=6)score+=10;
+    const goodPairs=[
+      ['Longaniza','Ceps'],['Queso de cabra','Cebolla caramelizada'],['Chorizo picante','Gorgonzola'],
+      ['Jamón ibérico','Rúcula'],['Crema de trufa','Champiñones'],['Beicon','Salsa BBQ'],
+      ['Atún','Cebolla'],['Piña','Jamón york']
+    ];
+    goodPairs.forEach(([a,b])=>{if(picked.includes(a)&&picked.includes(b))score+=6});
+    let closest=null,best=0;
+    for(const [name,ings] of Object.entries(PG_PIZZA_INGS)){
+      const common=picked.filter(x=>ings.includes(x)).length;
+      const sim=common/Math.max(picked.length,ings.length);
+      if(sim>best){best=sim;closest=name}
     }
-    const q=qs[n];pgSetTop('Pizza Party',`${n+1}/10`,n/10*100);
-    screen.innerHTML=`<div class="pg-title">Pizza Party 🥳</div><div class="pg-box">${q[0]}</div><div id="partyOpts"></div>`;
-    q[1].forEach((x,i)=>document.getElementById('partyOpts').appendChild(pgBtn(x,()=>{
-      const t=x.toLowerCase();
-      if(t.includes('gourmet')||t.includes('rara')||t.includes('pruebo')||t.includes('trufa')||t.includes('sobrasada'))adventure++;
-      if(t.includes('clásica')||t.includes('clásicas')||t.includes('jamás'))classic++;
-      if(t.includes('picante')||t.includes('fuerte')||t.includes('inferno')||t.includes('carne'))intense++;
-      n++;next();
+    score=Math.min(100,Math.round(score));
+    screen.innerHTML=`<div class="pg-center"><div class="pg-mini">TU CREACIÓN</div><div class="pg-big">${score}</div>
+    <div class="muted">/100</div><h2>${score>=85?'🔥 Pizza muy seria':score>=70?'🍕 Buena combinación':'🧪 Experimento valiente'}</h2></div>
+    <div class="pg-box"><b>Ingredientes:</b><br>${picked.join(' · ')}</div>
+    <div class="pg-box"><b>La pizza de nuestra carta más cercana:</b><br>${closest}</div>`;
+    screen.appendChild(pgBtn('Crear otra pizza',creaPizzaPerfecta,'secondary'));
+    screen.appendChild(pgBtn('Volver a Pizza Games',showGamesMenu,'primary'));
+    pgAddScore(score,'pizza_creator_complete');
+  };
+}
+
+/* 3 · CLIENTE IMPOSIBLE */
+function clienteImposible(){
+  trackEvent('client_impossible_start');
+  const qs=[
+    {c:'Quiero longaniza y setas, pero sin demasiados ingredientes.',o:['Monzón','Toscana','Marquigiana','Inferno'],a:'Monzón',why:'Longaniza + ceps y una composición bastante más sencilla que Toscana.'},
+    {c:'Quiero ternera, BBQ y una pizza muy completa.',o:['Burguer','Suprema','Americana','Barbacoa'],a:'Suprema',why:'Ternera + beicon + cebolla caramelizada + queso de cabra + BBQ.'},
+    {c:'Quiero muchísimos quesos. Cuantos más, mejor.',o:['4 Quesos','Bianca','Sette Formaggi','Carbonara'],a:'Sette Formaggi',why:'Es la opción quesera más completa de la carta.'},
+    {c:'Quiero atún, pero con bastantes ingredientes y variedad.',o:['Sofía','4 Stagioni','Vegetariana','Regina'],a:'4 Stagioni',why:'Combina atún con champiñones, jamón york y alcachofas.'},
+    {c:'Quiero algo picante y además me encanta la longaniza.',o:['Diávola','Inferno','Toscana','Monzón'],a:'Inferno',why:'Es la combinación perfecta: longaniza + chorizo picante + aceite picante.'},
+    {c:'Quiero queso, cremosidad y un contraste dulce.',o:['Bianca','4 Quesos','Sette Formaggi','Trufa'],a:'Bianca',why:'Es la más claramente quesera, cremosa y dulce-salada.'}
+  ];
+  let n=0,score=0;
+  function round(){
+    if(n>=qs.length){pgEnd('Cliente imposible',score,600,'Has atendido a 6 clientes distintos.');return}
+    const q=qs[n]; pgSetTop('Cliente imposible',`${n+1}/6`,n/6*100);
+    screen.innerHTML=`<div class="pg-mini">CLIENTE ${n+1}</div><div class="pg-title">🧑‍🍳 Cliente imposible</div>
+    <div class="pg-box">“${q.c}”</div><div id="clientOpts"></div>`;
+    pgShuffle(q.o).forEach(x=>document.getElementById('clientOpts').appendChild(pgBtn(x,()=>{
+      const ok=x===q.a; if(ok)score+=100;
+      pgFeedback(ok?'Pedido clavado':`Mejor opción: ${q.a}`,q.why,ok,'Siguiente cliente',()=>{n++;round()});
     })));
-  }next();
+  } round();
+}
+
+/* 4 · DUELO PIZZAIOLO */
+function dueloPizzaiolo(){
+  trackEvent('pizza_duel_start');
+  const duels=[
+    {a:'Burguer',b:'Suprema',q:'El cliente quiere ternera y la más completa.',w:'Suprema'},
+    {a:'Monzón',b:'Toscana',q:'Quiere longaniza, ceps y muchos ingredientes.',w:'Toscana'},
+    {a:'4 Quesos',b:'Sette Formaggi',q:'Quiere la opción con más variedad de quesos.',w:'Sette Formaggi'},
+    {a:'Sofía',b:'4 Stagioni',q:'Quiere atún y una pizza más completa.',w:'4 Stagioni'},
+    {a:'Diávola',b:'Inferno',q:'Quiere el máximo nivel de picante.',w:'Inferno'},
+    {a:'Jamón',b:'Americana',q:'Quiere jamón, pero también beicon y huevo.',w:'Americana'},
+    {a:'Trufa',b:'Tartufata',q:'Quiere trufa, champiñones y huevo.',w:'Tartufata'},
+    {a:'Marquigiana',b:'Toscana',q:'Quiere queso de cabra, longaniza, ceps y cebolla caramelizada.',w:'Toscana'}
+  ];
+  let n=0,score=0;
+  function round(){
+    if(n>=duels.length){pgEnd('Duelo Pizzaiolo',score,800,'8 duelos completados.');return}
+    const d=duels[n]; pgSetTop('Duelo Pizzaiolo',`${n+1}/8`,n/8*100);
+    screen.innerHTML=`<div class="pg-mini">DUELO ${n+1}</div><div class="pg-title">⚔️ ${d.a} VS ${d.b}</div>
+    <div class="pg-box">${d.q}</div><div class="pg-two" id="duelOpts"></div>`;
+    [d.a,d.b].forEach(x=>{
+      const b=pgBtn(`${x} · ${PG_PRICES[x].toFixed(2).replace('.',',')} €`,()=>{
+        const ok=x===d.w;if(ok)score+=100;
+        pgFeedback(ok?'Duelo ganado':`Gana ${d.w}`,`Para este pedido, ${d.w} encaja mejor.`,ok,'Siguiente duelo',()=>{n++;round()});
+      });
+      document.getElementById('duelOpts').appendChild(b);
+    });
+  } round();
+}
+
+/* 5 · RULETA DEL CAOS */
+function ruletaCaos(){
+  trackEvent('chaos_wheel_start');
+  const rounds=pgShuffle([
+    {r:'Máximo 4 ingredientes',o:['Margarita','Suprema','Toscana','Inferno'],a:'Margarita'},
+    {r:'Debe llevar trufa',o:['Trufa','Americana','Sofía','Barbacoa'],a:'Trufa'},
+    {r:'Debe llevar atún y más de 4 ingredientes',o:['Sofía','4 Stagioni','Regina','Vegetariana'],a:'4 Stagioni'},
+    {r:'Debe llevar longaniza y queso de cabra',o:['Monzón','Marquigiana','Diávola','Burguer'],a:'Marquigiana'},
+    {r:'Debe ser muy picante',o:['Inferno','Tropical','Bianca','Margarita'],a:'Inferno'},
+    {r:'Sin tomate',o:['Bianca','Margarita','4 Quesos','Regina'],a:'Bianca'},
+    {r:'Debe llevar ternera y BBQ',o:['Suprema','Burguer','Barbacoa','Americana'],a:'Suprema'},
+    {r:'Debe llevar jamón ibérico y rúcula',o:['Ibérica','Regina','Americana','Toscana'],a:'Ibérica'},
+    {r:'Debe ser quesera y de las nuevas especialidades',o:['Sette Formaggi','4 Quesos','Bianca','Carbonara'],a:'Sette Formaggi'},
+    {r:'Debe llevar piña',o:['Tropical','Americana','Sofía','Calabresa'],a:'Tropical'}
+  ]).slice(0,8);
+  let n=0,score=0;
+  function round(){
+    if(n>=rounds.length){pgEnd('Ruleta del caos',score,800,'8 reglas superadas.');return}
+    const q=rounds[n]; pgSetTop('Ruleta del caos',`${n+1}/8`,n/8*100);
+    screen.innerHTML=`<div class="pg-mini">LA RULETA HA HABLADO</div><div class="pg-title">🎰 ${q.r}</div>
+    <p class="muted">Elige la pizza que cumple mejor la regla.</p><div id="wheelOpts"></div>`;
+    pgShuffle(q.o).forEach(x=>document.getElementById('wheelOpts').appendChild(pgBtn(x,()=>{
+      const ok=x===q.a;if(ok)score+=100;
+      pgFeedback(ok?'Regla superada':`La correcta era ${q.a}`,`La regla era: “${q.r}”.`,ok,'Girar otra vez',()=>{n++;round()});
+    })));
+  } round();
+}
+
+/* 6 · SUPERVIVENCIA PIZZAIOLO */
+function supervivenciaPizzaiolo(){
+  trackEvent('survival_start');
+  let lives=3,level=1,score=0,timer=null;
+  const bank=[
+    {q:'¿Cuál lleva atún y cebolla?',o:['Sofía','Regina'],a:'Sofía'},
+    {q:'¿Cuál NO lleva tomate?',o:['Bianca','Margarita'],a:'Bianca'},
+    {q:'¿Cuál lleva longaniza pero NO ceps?',o:['Marquigiana','Monzón'],a:'Marquigiana'},
+    {q:'¿Cuál cuesta 15,50 €?',o:['Suprema','Toscana'],a:'Suprema'},
+    {q:'¿Cuál es más completa?',o:['Toscana','Monzón'],a:'Toscana'},
+    {q:'¿Cuál lleva jamón ibérico?',o:['Ibérica','Americana'],a:'Ibérica'},
+    {q:'¿Cuál lleva chorizo picante y gorgonzola?',o:['Diávola','Calabresa'],a:'Diávola'},
+    {q:'¿Cuál lleva 7 tipos de queso además del tomate?',o:['Sette Formaggi','4 Quesos'],a:'Sette Formaggi'},
+    {q:'¿Cuál lleva ternera y queso manchego?',o:['Burguer','Suprema'],a:'Burguer'},
+    {q:'¿Cuál combina trufa, champiñones y huevo?',o:['Tartufata','Trufa'],a:'Tartufata'},
+    {q:'¿Cuál lleva longaniza Y es picante?',o:['Inferno','Toscana'],a:'Inferno'},
+    {q:'¿Cuál cuesta menos?',o:['Margarita','Jamón'],a:'Margarita'},
+    {q:'¿Cuál lleva huevo?',o:['Americana','Regina'],a:'Americana'},
+    {q:'¿Cuál lleva queso de cabra y miel?',o:['Calabresa','Diávola'],a:'Calabresa'},
+    {q:'¿Cuál lleva rúcula?',o:['Ibérica','Vegetariana'],a:'Ibérica'}
+  ];
+  let order=pgShuffle(bank);
+  function timeForLevel(){return level<=5?10:level<=10?8:6}
+  function end(){if(timer)clearInterval(timer);pgEnd('Supervivencia Pizzaiolo',score,500,`Has llegado al nivel ${level}.`)}
+  function round(){
+    if(lives<=0||level>20){end();return}
+    if(order.length===0)order=pgShuffle(bank);
+    const q=order.shift();let t=timeForLevel();
+    pgSetTop('Supervivencia Pizzaiolo',`Nivel ${level} · ${'❤️'.repeat(lives)}`,Math.min(100,(level-1)/20*100));
+    screen.innerHTML=`<div class="pg-mini">NIVEL ${level}</div><div class="pg-title">🏆 Supervivencia Pizzaiolo</div>
+    <div class="pg-timer" id="survTimer">⏱️ ${t}s</div><div class="pg-box">${q.q}</div><div id="survOpts"></div>`;
+    const answer=(x)=>{
+      clearInterval(timer); const ok=x===q.a;
+      if(ok){score+=25;level++} else lives--;
+      pgFeedback(ok?'Sigues vivo':`Pierdes una vida`,ok?'Respuesta correcta.':`La respuesta era ${q.a}.`,ok,'Continuar',round);
+    };
+    pgShuffle(q.o).forEach(x=>document.getElementById('survOpts').appendChild(pgBtn(x,()=>answer(x))));
+    timer=setInterval(()=>{
+      t--;const el=document.getElementById('survTimer');if(el)el.textContent=`⏱️ ${t}s`;
+      if(t<=0){clearInterval(timer);lives--;pgFeedback('⏱️ Tiempo agotado',`La respuesta era ${q.a}.`,false,'Continuar',round)}
+    },1000);
+  } round();
 }
 
 showMainHome();
