@@ -870,43 +870,46 @@ function supervivenciaPizzaiolo(){
 
 
 /* ===== MODO KIOSCO · REINICIO POR INACTIVIDAD ===== */
-const KIOSK_IDLE_MS=60000;
-let kioskIdleTimer=null;
+const KIOSK_IDLE_MS = 60000;
+let kioskIdleTimer = null;
 
 function kioskGoHome(){
-  idx=0;
-  target={};
-  quizAnswers={};
-  pgSetTop('Descubre qué pizza encaja contigo','',0);
-  originalQuizRender();
-  try{ window.scrollTo({top:0,behavior:'auto'}); }catch(e){ window.scrollTo(0,0); }
+  // Estado limpio para el siguiente cliente
+  idx = 0;
+  target = {};
+  quizAnswers = {};
+
+  // Reconstruir SIEMPRE la primera pregunta del quiz
+  step.textContent = '1/6';
+  fill.style.width = '0%';
+  render();
+
+  // Volver arriba de la página
+  try {
+    window.scrollTo({top:0, behavior:'auto'});
+  } catch(e) {
+    window.scrollTo(0,0);
+  }
 }
 
 function resetKioskIdleTimer(){
   if(kioskIdleTimer) clearTimeout(kioskIdleTimer);
-  kioskIdleTimer=setTimeout(()=>{
+
+  kioskIdleTimer = setTimeout(() => {
     trackEvent('kiosk_idle_reset');
     kioskGoHome();
-  },KIOSK_IDLE_MS);
+    resetKioskIdleTimer();
+  }, KIOSK_IDLE_MS);
 }
 
-['pointerdown','touchstart','click','keydown','scroll'].forEach(evt=>{
-  document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
+// Reiniciar el minuto con cualquier interacción real del cliente.
+['pointerdown','touchstart','click','keydown'].forEach(evt => {
+  document.addEventListener(evt, resetKioskIdleTimer, {passive:true});
 });
 
+// La página SIEMPRE arranca directamente en la pregunta 1/6.
 kioskGoHome();
 resetKioskIdleTimer();
-  },KIOSK_IDLE_MS);
-}
 
-// Cualquier interacción reinicia el contador.
-['pointerdown','touchstart','click','keydown'].forEach(evt=>{
-  document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
-});
-
-// Arrancar el contador desde la carga de la página.
-resetKioskIdleTimer();
-
-showMainHome();
 </script>
 </body></html>
