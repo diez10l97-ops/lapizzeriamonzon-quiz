@@ -1091,7 +1091,7 @@ function card(name,main=false){
   const info=document.createElement('div');info.innerHTML=`<strong>${name}</strong><div class="ingredients">${p.i}</div>`;
   const order=document.createElement('a');order.className='pizza-order-link pizza-menu-order';
   order.textContent='Añadir al pedido';
-  order.href=ORDER_SITE+'/?pizza='+encodeURIComponent(MENU_ORDER_IDS[name].replace(/^item-/,''))+'#'+MENU_ORDER_IDS[name];
+  order.href=ORDER_SITE+'/pizza-de-carta?id='+encodeURIComponent(MENU_ORDER_IDS[name].replace(/^item-/,''));
   order.addEventListener('click',()=>trackEvent('clic_anadir_pedido',{origen:'cuestionario_carta',pizza:name}));
   info.appendChild(order);
   d.appendChild(photo);d.appendChild(info);return d;
