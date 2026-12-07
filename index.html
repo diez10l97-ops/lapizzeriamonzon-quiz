@@ -33,7 +33,7 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
   .pizza.rec .pizza-photo{width:94px;height:94px}
   .pizza-photo{max-height:300px}
 }
-.track{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:16px 0}.fill{height:100%;background:#e12b2b}
+.track{height:8px;background:#333;border-radius:99px;overflujo:hidden;margin:16px 0}.fill{height:100%;background:#e12b2b}
 
 
 /* ===== Pizza Games · Professional ===== */
@@ -56,7 +56,7 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
 .pg-stats strong{font-size:22px}
 .pg-good{outline:2px solid #41b883}
 .pg-bad{outline:2px solid #d9534f}
-.pg-progress{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:12px 0}
+.pg-progress{height:8px;background:#333;border-radius:99px;overflujo:hidden;margin:12px 0}
 .pg-progress>div{height:100%;background:#e12b2b}
 .pg-mini{font-size:12px;color:#ffcc72;font-weight:800;letter-spacing:.5px}
 .pg-center{text-align:center}
@@ -342,7 +342,7 @@ body.start-screen .card>div:first-child b{
   display:flex;
   align-items:center;
   gap:clamp(20px,4vw,34px);
-  overflow:hidden;
+  overflujo:hidden;
   box-shadow:0 18px 50px rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,255,255,.025);
   transition:transform .15s ease,border-color .15s ease;
 }
@@ -607,6 +607,48 @@ function trackEvent(name, params={}) {
   if (typeof gtag === 'function') gtag('event', name, params);
 }
 
+/* ===== ANALYTICS PRO =====
+   Esquema común:
+   - clic_boton_portada
+   - cuestionario_carta_inicio / cuestionario_carta_respuesta / cuestionario_carta_completado / pizza_carta_elegida
+   - creador_pizza_inicio / creador_pizza_respuesta / creador_pizza_completado
+   Los valores de pregunta se mandan como texto para facilitar informes en GA4.
+*/
+let menuQuizStartedAt=0;
+let customQuizStartedAt=0;
+
+function analyticsSecondsSince(ts){
+  if(!ts) return 0;
+  return Math.max(0,Math.round((Date.now()-ts)/1000));
+}
+
+function trackHomeButton(button,label){
+  trackEvent('clic_boton_portada',{
+    boton:button,
+    texto_boton:label
+  });
+}
+
+function trackMenuAnswer(questionId,questionKey,answerValue,answerLabel){
+  trackEvent('cuestionario_carta_respuesta',{
+    flujo:'cuestionario_carta',
+    pregunta_id:String(questionId),
+    tipo_pregunta:String(questionKey),
+    respuesta_valor:String(answerValue),
+    respuesta_texto:String(answerLabel).replace(/^[^\p{L}\p{N}]+/u,'').trim()
+  });
+}
+
+function trackCustomAnswer(questionId,questionKey,answerValue,answerLabel){
+  trackEvent('creador_pizza_respuesta',{
+    flujo:'creador_pizza',
+    pregunta_id:String(questionId),
+    tipo_pregunta:String(questionKey),
+    respuesta_valor:String(answerValue ?? 'auto'),
+    respuesta_texto:String(answerLabel ?? answerValue ?? 'auto').replace(/^[^\p{L}\p{N}]+/u,'').trim()
+  });
+}
+
 const traits=['intensidad','originalidad','carne','queso','quesoFuerte','vegetales','setas','mar','cremosidad','dulce','picante','carga','gourmet'];
 const pizzas={
 'Americana':{s:[3,2,4,1,0,0,0,0,2,0,0,3,3],i:'Tomate, mozzarella, beicon, jamón york y huevo',img:'images/americana.png'},
@@ -817,10 +859,19 @@ function render(){
   screen.innerHTML=`<h2>${q.q}</h2>`;
 
   q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
+    const questionNumber=idx+1;
+    const questionKey=isDynamic?'detail':q.k;
+
     if(idx===0){
-      trackEvent('quiz_start');
       document.body.classList.remove('start-screen');
     }
+
+    trackMenuAnswer(
+      'q'+questionNumber,
+      questionKey,
+      value,
+      label
+    );
 
     if(isDynamic){
       quizAnswers.detail=value;
@@ -1030,6 +1081,24 @@ function result(){
     return (pizzaMeta[b.n]?.pop||0)-(pizzaMeta[a.n]?.pop||0);
   });
   const chosen=rank[0].n;
+
+  trackEvent('cuestionario_carta_completado',{
+    flujo:'cuestionario_carta',
+    pizza:chosen,
+    duracion_segundos:analyticsSecondsSince(menuQuizStartedAt),
+    p1_tipo_pizza:String(quizAnswers.style||''),
+    p2_familia:String(quizAnswers.family||''),
+    p3_detalle:String(quizAnswers.detail||''),
+    p4_sensacion:String(quizAnswers.feel||''),
+    p5_cantidad:String(quizAnswers.load||'')
+  });
+
+  trackEvent('pizza_carta_elegida',{
+    flujo:'cuestionario_carta',
+    pizza:chosen
+  });
+
+  // Mantener eventos históricos ya existentes para no perder continuidad.
   trackEvent('quiz_complete',{pizza:chosen});
   const pizzaEvent='pizza_'+chosen.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
   trackEvent(pizzaEvent);
@@ -1110,21 +1179,29 @@ function showLandingPage(){
     </div>`;
 
   document.getElementById('homeQuizChoice').addEventListener('click',()=>{
+    trackHomeButton('cuestionario_carta','Te recomendamos tu pizza ideal de la carta');
     document.body.classList.remove('start-screen');
     idx=0;
     target={};
     quizAnswers={};
+    menuQuizStartedAt=Date.now();
+    trackEvent('cuestionario_carta_inicio',{
+      flujo:'cuestionario_carta',
+      total_preguntas:'5'
+    });
     trackEvent('quiz_open_from_home');
     render();
   });
 
   document.getElementById('homeCustomChoice').addEventListener('click',()=>{
+    trackHomeButton('creador_pizza','Diseña 4 pizzas a tu gusto');
     document.body.classList.remove('start-screen');
     trackEvent('custom_pizza_open');
     startCustomPizza();
   });
 
   document.getElementById('homeOrderChoice').addEventListener('click',()=>{
+    trackHomeButton('pedido','Hacer pedido');
     trackEvent('order_web_click',{source:'home'});
     window.location.href='https://www.lapizzeriamonzon.com';
   });
@@ -1261,6 +1338,13 @@ function customFamilyButtons(title,answerKey,nextFn){
   Object.entries(CUSTOM_FAMILIES).forEach(([key,f])=>{
     screen.appendChild(pgBtn(f.label,()=>{
       customAnswers[answerKey+"Family"]=key;
+      const isPrimary=answerKey==='primary';
+      trackCustomAnswer(
+        isPrimary?'q2':'q4',
+        isPrimary?'primary_family':'secondary_family',
+        key,
+        f.label
+      );
       customIngredientButtons(key,answerKey,nextFn);
     }));
   });
@@ -1268,6 +1352,13 @@ function customFamilyButtons(title,answerKey,nextFn){
   screen.appendChild(pgBtn('🤷 Me da igual',()=>{
     customAnswers[answerKey+"Family"]='any';
     customAnswers[answerKey]=null;
+    const isPrimary=answerKey==='primary';
+    trackCustomAnswer(
+      isPrimary?'q2':'q4',
+      isPrimary?'primary_family':'secondary_family',
+      'any',
+      'Me da igual'
+    );
     nextFn();
   },'secondary'));
 }
@@ -1283,12 +1374,26 @@ function customIngredientButtons(family,answerKey,nextFn){
     if(answerKey==='secondary' && x===customAnswers.primary) return;
     screen.appendChild(pgBtn(x,()=>{
       customAnswers[answerKey]=x;
+      const isPrimary=answerKey==='primary';
+      trackCustomAnswer(
+        isPrimary?'q3':'q5',
+        isPrimary?'primary_ingredient':'secondary_ingredient',
+        x,
+        x
+      );
       nextFn();
     }));
   });
 
   screen.appendChild(pgBtn('🤷 Me da igual dentro de esta familia',()=>{
     customAnswers[answerKey]=null;
+    const isPrimary=answerKey==='primary';
+    trackCustomAnswer(
+      isPrimary?'q3':'q5',
+      isPrimary?'primary_ingredient':'secondary_ingredient',
+      'auto',
+      'Me da igual dentro de esta familia'
+    );
     nextFn();
   },'secondary'));
 }
@@ -1297,6 +1402,10 @@ function startCustomPizza(){
   document.body.classList.remove('home-mode');
   document.body.classList.remove('start-screen');
   customAnswers={};
+  customQuizStartedAt=Date.now();
+  trackEvent('creador_pizza_inicio',{
+    flujo:'creador_pizza'
+  });
   customBaseQuestion();
 }
 
@@ -1310,6 +1419,7 @@ function customBaseQuestion(){
   Object.entries(CUSTOM_BASES).forEach(([key,b])=>{
     screen.appendChild(pgBtn(b.label,()=>{
       customAnswers.base=key;
+      trackCustomAnswer('q1','base',key,b.label);
       customFamilyButtons('¿Qué quieres como ingrediente principal?','primary',customSecondaryFamily);
     }));
   });
@@ -1334,6 +1444,7 @@ function customStyleQuestion(){
   ].forEach(([label,v])=>{
     screen.appendChild(pgBtn(label,()=>{
       customAnswers.style=v;
+      trackCustomAnswer('q6','style',v,label);
       customCountQuestion();
     }));
   });
@@ -1354,6 +1465,7 @@ function customCountQuestion(){
   ].forEach(([label,v])=>{
     screen.appendChild(pgBtn(label,()=>{
       customAnswers.count=v;
+      trackCustomAnswer('q7','ingredient_count',String(v),label);
       buildCustomRecommendations();
     }));
   });
@@ -1602,11 +1714,25 @@ function buildCustomRecommendations(){
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
 
   screen.appendChild(pgBtn('✨ Diseñar otras pizzas',startCustomPizza,'primary'));
+
+  trackEvent('creador_pizza_completado',{
+    flujo:'creador_pizza',
+    duracion_segundos:analyticsSecondsSince(customQuizStartedAt),
+    base:String(customAnswers.base||'auto'),
+    familia_principal:String(customAnswers.primaryFamily||'any'),
+    ingrediente_principal:String(customAnswers.primary||'auto'),
+    familia_secundaria:String(customAnswers.secondaryFamily||'any'),
+    ingrediente_secundario:String(customAnswers.secondary||'auto'),
+    style:String(customAnswers.style||'balanced'),
+    cantidad_ingredientes:String(customAnswers.count||'')
+  });
+
+  // Mantener evento histórico, sin enviar nombres de las pizzas generadas.
   trackEvent('custom_pizza_complete',{
     primary:customAnswers.primary||'auto',
     secondary:customAnswers.secondary||'auto',
     style:customAnswers.style,
-    count:customAnswers.count
+    count:String(customAnswers.count||'')
   });
 }
 
@@ -1953,7 +2079,7 @@ function goHomeNow(e){
     try{e.preventDefault();}catch(_){}
     try{e.stopPropagation();}catch(_){}
   }
-  trackEvent('home_button_click');
+  trackEvent('clic_boton_portada');
   kioskGoHome();
   resetKioskIdleTimer();
   return false;
