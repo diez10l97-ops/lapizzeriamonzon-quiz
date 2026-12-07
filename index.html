@@ -287,6 +287,118 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
 
 
 
+
+/* ===== PORTADA DOS EXPERIENCIAS ===== */
+body.start-screen .wrap{
+  max-width:none;
+  width:100%;
+  min-height:100vh;
+  padding:0;
+}
+body.start-screen .card{
+  min-height:100vh;
+  border:0;
+  border-radius:0;
+  padding:clamp(22px,4vw,44px);
+  display:flex;
+  flex-direction:column;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(225,43,43,.13),transparent 32%),
+    linear-gradient(180deg,#121214 0%,#0d0d0f 100%);
+}
+body.start-screen .track{
+  display:block!important;
+  margin:12px 0 20px;
+}
+body.start-screen #step{
+  display:block!important;
+}
+body.start-screen .card>div:first-child{
+  justify-content:center!important;
+  text-align:center;
+  margin-bottom:clamp(16px,3vh,28px);
+}
+body.start-screen .card>div:first-child b{
+  font-size:clamp(24px,4vw,38px);
+  letter-spacing:.3px;
+}
+.home-choice-shell{
+  flex:1;
+  display:grid;
+  grid-template-rows:1fr 1fr;
+  gap:clamp(16px,2.4vh,24px);
+  min-height:0;
+}
+.home-choice-card{
+  position:relative;
+  width:100%;
+  min-height:0;
+  border-radius:clamp(24px,3vw,34px);
+  border:2px solid #47474f;
+  padding:clamp(24px,4vw,42px);
+  color:#fff;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:clamp(20px,4vw,34px);
+  overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,255,255,.025);
+  transition:transform .15s ease,border-color .15s ease;
+}
+.home-choice-card:active{transform:scale(.99)}
+.home-choice-card.quiz{
+  border-color:#8f2f34;
+  background:
+    radial-gradient(circle at 85% 20%,rgba(225,43,43,.22),transparent 30%),
+    linear-gradient(145deg,#32191c,#1b1719 58%,#161618);
+}
+.home-choice-card.custom{
+  border-color:#85642f;
+  background:
+    radial-gradient(circle at 85% 20%,rgba(216,164,65,.18),transparent 30%),
+    linear-gradient(145deg,#332617,#1d1a16 58%,#161618);
+}
+.home-choice-icon{
+  flex:0 0 auto;
+  width:clamp(72px,12vw,112px);
+  height:clamp(72px,12vw,112px);
+  border-radius:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(42px,8vw,70px);
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.08);
+}
+.home-choice-copy strong{
+  display:block;
+  font-size:clamp(24px,4.2vw,40px);
+  line-height:1.04;
+  margin-bottom:10px;
+}
+.home-choice-copy span{
+  display:block;
+  color:#c9c9ce;
+  font-size:clamp(14px,2.1vw,19px);
+  line-height:1.4;
+  max-width:620px;
+}
+.home-choice-arrow{
+  margin-left:auto;
+  flex:0 0 auto;
+  font-size:clamp(28px,4vw,42px);
+  color:#bbb;
+}
+@media(max-width:600px){
+  body.start-screen .card{padding:20px}
+  .home-choice-card{padding:22px;gap:17px}
+  .home-choice-icon{width:68px;height:68px;border-radius:20px;font-size:40px}
+  .home-choice-copy strong{font-size:23px}
+  .home-choice-copy span{font-size:13px}
+  .home-choice-arrow{font-size:26px}
+}
+
 .quiz-mode-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -468,17 +580,17 @@ function allowedByDynamicDetail(name){
 
 const questions=[
   {q:"¿Qué tipo de pizza te apetece hoy?",k:"style",o:[
-    ["🍅 Algo clásico y que sabes que funciona","classic"],
-    ["⭐ Una de esas pizzas que gustan a casi todo el mundo","popular"],
-    ["👨‍🍳 Una especialidad con más personalidad","special"],
-    ["🔥 Una de las más completas y especiales de la carta","new_special"],
+    ["🍅 Algo clásico","classic"],
+    ["⭐ De las que gustan a todo el mundo","popular"],
+    ["👨‍🍳 Una especialidad","special"],
+    ["🔥 Una de las más completas","new_special"],
     ["🤷 No lo tengo claro","neutral"]
   ]},
-  {q:"¿Qué quieres que tenga más protagonismo?",k:"family",o:[
+  {q:"¿Qué ingrediente quieres que tenga más protagonismo?",k:"family",o:[
     ["🥩 Carne o embutidos","meat"],
     ["🧀 Quesos","cheese"],
     ["🍄 Setas, trufa o vegetales","veg"],
-    ["🐟 Atún / sabores marinos","sea"],
+    ["🐟 Atún","sea"],
     ["🤷 Me da igual","neutral"]
   ]},
   {q:"¿Qué sensación buscas al comerla?",k:"feel",o:[
@@ -494,12 +606,6 @@ const questions=[
     ["⚖️ Equilibrada","balanced"],
     ["🤤 Bastante completa","full"],
     ["💣 Cuanto más lleve, mejor","max"]
-  ]},
-  {q:"¿Cuánto te apetece salir de lo habitual?",k:"adventure",o:[
-    ["🏠 Quiero algo conocido","known"],
-    ["🙂 Algo diferente, pero sin pasarse","different"],
-    ["👨‍🍳 Quiero una especialidad","special"],
-    ["🚀 Sorpréndeme con algo top","top"]
   ]}
 ];
 
@@ -569,19 +675,43 @@ function buildQuizTarget(){
   return t;
 }
 function render(){
-  const isDynamic=idx===5;
-  const totalQ=6;
+  const isDynamic=idx===2;
+  const totalQ=5;
   step.textContent=`${idx+1}/${totalQ}`;
   fill.style.width=(idx/totalQ*100)+'%';
   screen.innerHTML='';
-  const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[idx];
+
+  const staticIndex=idx<2?idx:idx-1;
+  const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[staticIndex];
+
   screen.innerHTML=`<h2>${q.q}</h2>`;
+
   q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
-    if(idx===0){trackEvent('quiz_start');document.body.classList.remove('start-screen');}
-    if(isDynamic)quizAnswers.detail=value;
-    else quizAnswers[q.k]=value;
+    if(idx===0){
+      trackEvent('quiz_start');
+      document.body.classList.remove('start-screen');
+    }
+
+    if(isDynamic){
+      quizAnswers.detail=value;
+    }else{
+      quizAnswers[q.k]=value;
+
+      // Integramos en la pregunta 1 la señal de "salir de lo habitual".
+      if(q.k==='style'){
+        const adventureFromStyle={
+          classic:'known',
+          popular:'different',
+          special:'special',
+          new_special:'top',
+          neutral:'different'
+        };
+        quizAnswers.adventure=adventureFromStyle[value]||'different';
+      }
+    }
+
     idx++;
-    idx<6?render():result();
+    idx<5?render():result();
   })));
 }
 function traitScore(vals,target){
@@ -811,36 +941,46 @@ function showLandingPage(){
   target={};
   quizAnswers={};
 
-  step.textContent='1/6';
+  step.textContent='1/5';
   fill.style.width='0%';
 
-  // Primera pregunta abierta directamente.
-  render();
+  screen.innerHTML=`
+    <div class="home-choice-shell">
+      <button id="homeQuizChoice" class="home-choice-card quiz" type="button">
+        <div class="home-choice-icon">🍕</div>
+        <div class="home-choice-copy">
+          <strong>Tu pizza ideal de la carta</strong>
+          <span>Responde 5 preguntas y te recomendamos la que más encaja contigo.</span>
+        </div>
+        <div class="home-choice-arrow">›</div>
+      </button>
 
-  // Dos accesos principales equilibrados.
-  const modeGrid=document.createElement('div');
-  modeGrid.className='quiz-mode-grid';
+      <button id="homeCustomChoice" class="home-choice-card custom" type="button">
+        <div class="home-choice-icon">✨</div>
+        <div class="home-choice-copy">
+          <strong>Diseña 4 pizzas a tu gusto</strong>
+          <span>Elige tus preferencias y crea cuatro combinaciones para quedarte con tu favorita.</span>
+        </div>
+        <div class="home-choice-arrow">›</div>
+      </button>
+    </div>`;
 
-  const quizMode=document.createElement('button');
-  quizMode.type='button';
-  quizMode.className='quiz-mode-btn active';
-  quizMode.innerHTML='<strong>🍕 Tu pizza ideal de la carta</strong><span>6 preguntas y te recomendamos la que más encaja contigo.</span>';
-  quizMode.onclick=()=>{try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}};
+  document.getElementById('homeQuizChoice').onclick=()=>{
+    document.body.classList.remove('start-screen');
+    idx=0;
+    target={};
+    quizAnswers={};
+    step.textContent='1/6';
+    fill.style.width='0%';
+    trackEvent('quiz_open_from_home');
+    render();
+  };
 
-  const customMode=document.createElement('button');
-  customMode.type='button';
-  customMode.className='quiz-mode-btn custom';
-  customMode.innerHTML='<strong>✨ Diseña 4 pizzas a tu gusto</strong><span>Elige tus preferencias y quédate con tu favorita.</span>';
-  customMode.onclick=()=>{
-    document.body.classList.remove('home-mode');
+  document.getElementById('homeCustomChoice').onclick=()=>{
     document.body.classList.remove('start-screen');
     trackEvent('custom_pizza_open');
     startCustomPizza();
   };
-
-  modeGrid.appendChild(quizMode);
-  modeGrid.appendChild(customMode);
-  screen.insertBefore(modeGrid,screen.firstChild);
 
   try{window.scrollTo({top:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
 }
@@ -882,6 +1022,7 @@ const CUSTOM_BASES={
   cream:{label:"🤍 Nata",ingredients:["Nata"]},
   none:{label:"⚪ Sin salsa",ingredients:[]},
   jam:{label:"🫐 Mermelada de arándanos",ingredients:["Mermelada de arándanos"]},
+  truffle:{label:"🍄 Y añádele trufa",ingredients:["Crema de trufa"]},
   auto:{label:"🎲 Me da igual",ingredients:[]}
 };
 
@@ -1077,6 +1218,10 @@ function customPairScore(a,b){
 }
 
 function customBaseScore(base,x){
+  if(base==='truffle'){
+    if(["Champiñones","Huevo","Parmesano","Scamorza ahumada","Ceps","Beicon","Queso de cabra"].includes(x)) return 4;
+    if(["Atún","Piña","Salsa BBQ","Frankfurt"].includes(x)) return -8;
+  }
   if(base==='cream'){
     if(["Crema de trufa","Champiñones","Huevo","Parmesano","Beicon","Scamorza ahumada","Gorgonzola","Ceps"].includes(x)) return 3;
     if(["Atún","Piña","Salsa BBQ","Mermelada de arándanos"].includes(x)) return -4;
@@ -1162,7 +1307,7 @@ function customBuildOne(variant,usedSignatures){
 
   let primary=customAnswers.primary;
   if(!primary) primary=customAutoPick(customAnswers.primaryFamily,[]);
-  if(primary) chosen.push(primary);
+  if(primary && !(base==='truffle' && primary==='Crema de trufa')) chosen.push(primary);
 
   let secondary=customAnswers.secondary;
   if(!secondary){
@@ -1174,9 +1319,9 @@ function customBuildOne(variant,usedSignatures){
     pool.sort((a,b)=>customIngredientScore(b,chosen,base,customAnswers.style,variant)-customIngredientScore(a,chosen,base,customAnswers.style,variant));
     secondary=pool[variant%Math.min(3,pool.length)]||pool[0];
   }
-  if(secondary && secondary!==primary) chosen.push(secondary);
+  if(secondary && secondary!==primary && !(base==='truffle' && secondary==='Crema de trufa')) chosen.push(secondary);
 
-  const all=customAllIngredients().filter(x=>!chosen.includes(x));
+  const all=customAllIngredients().filter(x=>!chosen.includes(x) && !(base==='truffle' && x==='Crema de trufa'));
   while(chosen.length<target){
     const ranked=all
       .filter(x=>!chosen.includes(x))
@@ -1268,7 +1413,8 @@ function customBaseLabel(base){
     tomato:"Base de tomate",
     cream:"Base de nata",
     none:"Sin salsa de base",
-    jam:"Base de mermelada de arándanos"
+    jam:"Base de mermelada de arándanos",
+    truffle:"Base con crema de trufa"
   }[base]||"Base personalizada";
 }
 
