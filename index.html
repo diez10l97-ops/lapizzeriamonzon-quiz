@@ -602,6 +602,64 @@ body.start-screen #kioskHomeBtn{
 .pizza-menu-order{margin-top:8px;white-space:normal}
 .custom-oil-choice{display:flex;gap:7px;align-items:center;margin-top:7px;color:#ffb36b;font-size:13px;cursor:pointer}
 @media(max-width:360px){.pizza-order-link{font-size:11px;padding:7px 8px}}
+/* Portada adaptable: dimensiones reales del navegador y tipografía relativa a cada botón. */
+body.start-screen .wrap,
+body.start-screen .card{
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:0!important;
+}
+body.start-screen .card{
+  padding:clamp(7px,1.8dvh,22px) clamp(10px,2.4vw,36px)!important;
+}
+body.start-screen #screen{height:100%;min-height:0!important;}
+.home-final{
+  width:100%;max-width:1180px;min-height:0;
+  display:grid;grid-template-rows:minmax(0,19fr) minmax(0,81fr);
+  gap:clamp(5px,1.2dvh,16px);
+}
+.home-final-logo{padding:0;min-height:0;}
+.home-final-logo img{width:90%;height:100%;max-height:none;object-fit:contain;}
+.home-final-buttons{
+  min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:clamp(6px,1.6dvh,22px);
+}
+.home-final-btn{
+  container-type:size;
+  min-width:0;min-height:0;height:100%;
+  padding:clamp(5px,1.1dvh,17px) clamp(8px,2vw,24px);
+  border-radius:clamp(12px,3vw,30px);
+  gap:3%;
+}
+.home-final-btn .ico{
+  flex:0 0 14%;width:14%;min-width:0;height:auto;
+  font-size:clamp(22px,min(10cqw,38cqh),110px);
+}
+.home-final-btn .txt{flex:1;min-width:0;}
+.home-final-btn strong{
+  font-size:clamp(15px,min(6.6cqw,23cqh),80px);
+  line-height:1.08;margin:0 0 .24em;overflow-wrap:normal;
+}
+.home-final-btn span{
+  font-size:clamp(10px,min(3.55cqw,12cqh),42px);
+  line-height:1.25;color:#e3e5e9;overflow-wrap:anywhere;
+}
+.home-final-btn .arr{
+  flex:0 0 auto;margin-left:0;
+  font-size:clamp(20px,min(7.5cqw,28cqh),80px);
+}
+/* En horizontal muy bajo, tres columnas aprovechan mejor el ancho. */
+@media (orientation:landscape) and (max-height:480px){
+  .home-final{grid-template-rows:minmax(0,24fr) minmax(0,76fr);}
+  .home-final-buttons{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(3,minmax(0,1fr));}
+  .home-final-btn{flex-direction:column;justify-content:center;text-align:center;gap:4%;padding:8px;}
+  .home-final-btn .ico{flex:0 0 auto;width:auto;font-size:clamp(24px,min(16cqw,25cqh),70px);}
+  .home-final-btn .txt{flex:0 1 auto;}
+  .home-final-btn strong{font-size:clamp(14px,min(10cqw,15cqh),36px);}
+  .home-final-btn span{font-size:clamp(10px,min(5.5cqw,8cqh),20px);}
+  .home-final-btn .arr{display:none;}
+}
+
 </style>
 </head>
 <body>
