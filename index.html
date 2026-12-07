@@ -1587,8 +1587,8 @@ function customAutoPick(family,exclude=[]){
   return pool[Math.floor(Math.random()*pool.length)]||null;
 }
 
-function customBuildOne(variant,usedSignatures){
-  const base=customResolveBase();
+function customBuildOne(variant,usedSignatures,forcedBase=null){
+  const base=forcedBase||customResolveBase();
   const target=Math.max(3,Math.min(6,Number(customAnswers.count)||4));
   const forbidden=new Set(["Crema de trufa","Aceite picante"]);
   let chosen=[];
@@ -1828,19 +1828,29 @@ function buildCustomRecommendations(){
   const used=new Set();
   const proposals=[];
 
+  const truffleWanted =
+    customAnswers.base==='truffle'
+    || customAnswers.primary==='Crema de trufa'
+    || customAnswers.secondary==='Crema de trufa';
+
   for(let i=0;i<4;i++){
-    let proposal=customBuildOne(i,used);
+    // Si han pedido trufa: 2 propuestas con nata+trufa y 2 con tomate+trufa.
+    const forcedBase = truffleWanted
+      ? (i<2 ? 'cream_truffle' : 'tomato_truffle')
+      : null;
+
+    let proposal=customBuildOne(i,used,forcedBase);
 
     // Doble comprobación: nunca dos tarjetas con la misma base + mismos ingredientes.
-    // customBuildOne ya garantiza unicidad, pero verificamos de nuevo aquí.
     let sig=proposal.base+"|"+[...proposal.toppings].sort().join("|");
     let safety=0;
+
     while(
       proposals.some(p=>p.base+"|"+[...p.toppings].sort().join("|")===sig)
       && safety<30
     ){
       safety++;
-      proposal=customBuildOne(i+safety*7,used);
+      proposal=customBuildOne(i+safety*7,used,forcedBase);
       sig=proposal.base+"|"+[...proposal.toppings].sort().join("|");
     }
 
