@@ -1863,6 +1863,25 @@ function buildCustomRecommendations(){
 
   screen.appendChild(pgBtn('✨ Diseñar otras pizzas',startCustomPizza,'primary'));
 
+  const customReview=document.createElement('a');
+  customReview.href='https://g.page/r/CRaHslLjK1-MEBE/review';
+  customReview.target='_blank';
+  customReview.rel='noopener noreferrer';
+  customReview.className='primary';
+  customReview.style.display='flex';
+  customReview.style.width='100%';
+  customReview.style.boxSizing='border-box';
+  customReview.style.flexDirection='column';
+  customReview.style.alignItems='center';
+  customReview.style.justifyContent='center';
+  customReview.style.gap='6px';
+  customReview.style.textAlign='center';
+  customReview.style.textDecoration='none';
+  customReview.style.marginTop='10px';
+  customReview.innerHTML='<span>Déjanos una reseña en Google</span><span style="font-size:24px;letter-spacing:4px;line-height:1">⭐⭐⭐⭐⭐</span>';
+  customReview.addEventListener('click',()=>trackEvent('clic_resena_google',{origen:'creador_pizza'}));
+  screen.appendChild(customReview);
+
   trackEvent('creador_pizza_completado',{
     flujo:'creador_pizza',
     duracion_segundos:analyticsSecondsSince(customQuizStartedAt),
