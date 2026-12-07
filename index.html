@@ -1861,7 +1861,14 @@ function buildCustomRecommendations(){
     <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div>
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
 
-  screen.appendChild(pgBtn('✨ Diseñar otras pizzas',startCustomPizza,'primary'));
+  screen.appendChild(btn('Volver a probar',startCustomPizza,true));
+
+  const order=document.createElement('a');
+  order.href='https://www.lapizzeriamonzon.com';order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
+  order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
+  order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
+  order.innerHTML='<span><strong>www.lapizzeriamonzon.com</strong></span>';
+  order.addEventListener('click',()=>trackEvent('order_web_click',{origen:'creador_pizza'}));screen.appendChild(order);
 
   const customReview=document.createElement('a');
   customReview.href='https://g.page/r/CRaHslLjK1-MEBE/review';
