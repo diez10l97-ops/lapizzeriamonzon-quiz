@@ -592,6 +592,16 @@ body.start-screen #kioskHomeBtn{
   .home-final-btn .arr{font-size:28px}
 }
 
+
+/* Botones de pedido compactos, sin cambiar el diseño de las tarjetas. */
+.pizza-order-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#b83235;color:#fff;border:0;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;line-height:1.2;text-decoration:none;text-align:center;white-space:nowrap;cursor:pointer;margin:0;flex-shrink:0}
+.pizza-order-link:hover{background:#e12b2b;color:#fff}
+.pizza-order-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pizza-order-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pizza-order-row>div{min-width:0}
+.pizza-menu-order{margin-top:8px;white-space:normal}
+.custom-oil-choice{display:flex;gap:7px;align-items:center;margin-top:7px;color:#ffb36b;font-size:13px;cursor:pointer}
+@media(max-width:360px){.pizza-order-link{font-size:11px;padding:7px 8px}}
 </style>
 </head>
 <body>
@@ -1068,10 +1078,22 @@ function smartRecommendations(rank){
 
   return recs.slice(0,4).map(n=>({n,s:recRank.find(x=>x.n===n)?.s||0}));
 }
+const ORDER_SITE='https://pizzeria-monzon--pizzeria-monzon-nextjs.europe-west4.hosted.app';
+const MENU_ORDER_IDS={"Americana": "item-IYHSl4FNSjY9AZI3kyns", "Barbacoa": "item-0fOH9RwT24Kc5lcMcawz", "4 Quesos": "item-h3gyBr3aBcvwoZrk5lkL", "Carbonara": "item-5Ccs1utO5hlK5A54zyLp", "Margarita": "item-u8F2kHK3Rx42IXUVT4HS", "Tropical": "item-0RdQasKCBy9n1gPEsSC3", "Jamón": "item-3z3pagbMAvkb0StaUuqq", "Beicon": "item-PBnfrqKt94WHQA95QjSL", "Sofía": "item-Neq11PaDTJnclLYzUAxf", "Vegetariana": "item-k8lt4s8ybfgt1VtiOumd", "Regina": "item-j8gTgrquf4DssJtdRXSV", "4 Stagioni": "item-G0U3XyrKmtf9JhMCoh0T", "Monzón": "item-URx40vldF7403EGDqujd", "Marquigiana": "item-JFwHHG9VpeeGJKHnRiGQ", "Diavola": "item-0h0N12WJ9f9knmf7OYo6", "Trufa": "item-k3TKDgLIw0FXYtKzQB7J", "Burguer": "item-bIHc6mIlntTbWameAzxQ", "Ibérica": "item-kIoyYLypzUyhzrJZ9vNe", "Bianca": "item-Adme3pbJwhvHzEdyItH0", "Tartufata": "item-S45hSt0XXrIqtmtiPDP1", "Toscana": "item-xqL9IlHDZnyipYUEnjOP", "Calabresa": "item-mqh0k2hfIYxziNl3HGRr", "Sette Formaggi": "item-GZ3t1u4OpLv7hzBlAcMR", "Inferno": "item-YE3d8jQkvflM5lb6oBLO", "Suprema": "item-4wzrjCelXBt3VdgxOIy3"};
+function customOrderHref(p,oil=false){
+  const toppings=[...p.toppings];
+  if(oil && !toppings.includes('Aceite picante casero')) toppings.push('Aceite picante casero');
+  return ORDER_SITE+'/pizza-al-gusto?base='+encodeURIComponent(p.base)+'&ing='+encodeURIComponent(toppings.join(','));
+}
 function card(name,main=false){
   const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');
   const photo=document.createElement('img');photo.className='pizza-photo';photo.src=p.img;photo.alt='Pizza '+name;photo.loading='lazy';
   const info=document.createElement('div');info.innerHTML=`<strong>${name}</strong><div class="ingredients">${p.i}</div>`;
+  const order=document.createElement('a');order.className='pizza-order-link pizza-menu-order';
+  order.textContent='Añadir al pedido';
+  order.href=ORDER_SITE+'/#'+MENU_ORDER_IDS[name];
+  order.addEventListener('click',()=>trackEvent('clic_anadir_pedido',{origen:'cuestionario_carta',pizza:name}));
+  info.appendChild(order);
   d.appendChild(photo);d.appendChild(info);return d;
 }
 function result(){
@@ -1115,7 +1137,7 @@ function result(){
   const retry=btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:chosen});idx=0;target={};quizAnswers={};render();},true);screen.appendChild(retry);
 
   const order=document.createElement('a');
-  order.href='https://www.lapizzeriamonzon.com';order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
+  order.href=ORDER_SITE;order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
   order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
   order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
   order.innerHTML='<span><strong>www.lapizzeriamonzon.com</strong></span>';
@@ -1203,7 +1225,7 @@ function showLandingPage(){
   document.getElementById('homeOrderChoice').addEventListener('click',()=>{
     trackHomeButton('pedido','Hacer pedido');
     trackEvent('order_web_click',{source:'home'});
-    window.location.href='https://www.lapizzeriamonzon.com';
+    window.location.href=ORDER_SITE;
   });
 
   try{window.scrollTo({top:0,behavior:'auto'});}catch(e){window.scrollTo(0,0);}
@@ -1809,14 +1831,17 @@ function customWhy(p){
 function customCard(p,index){
   const name=customPizzaName(p,index);
   const spicyOptional=p.optionalSpicyOil
-    ? `<div class="ingredients" style="margin-top:7px;color:#ffb36b">🌶️ Opcional: aceite picante casero · no cuenta como ingrediente</div>`
+    ? `<label class="custom-oil-choice"><input type="checkbox" data-custom-oil="${index}"> Aceite picante casero (gratis)</label>`
     : '';
-
+  const visibleToppings=customBaseHasTruffle(p.base)?[...p.toppings,'Crema de trufa']:p.toppings;
   return `<div class="pizza" style="margin-top:12px">
-    <div class="pg-mini">PIZZA ${index+1} DE 4</div>
-    <h3 style="margin:5px 0 8px">${name}</h3>
+    <div class="pizza-order-row">
+      <div><div class="pg-mini">PIZZA ${index+1} DE 4</div>
+      <h3 style="margin:5px 0 8px">${name}</h3></div>
+      <a class="pizza-order-link" data-custom-order="${index}" href="${customOrderHref(p).replace(/&/g,'&amp;')}">Añadir al pedido</a>
+    </div>
     <div><b>${customBaseLabel(p.base)}</b></div>
-    <div class="ingredients">${p.toppings.join(' · ')}</div>
+    <div class="ingredients">${visibleToppings.join(' · ')}</div>
     ${spicyOptional}
   </div>`;
 }
@@ -1861,10 +1886,17 @@ function buildCustomRecommendations(){
     <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div>
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
 
+  proposals.forEach((p,i)=>{
+    const link=screen.querySelector('[data-custom-order="'+i+'"]');
+    const oil=screen.querySelector('[data-custom-oil="'+i+'"]');
+    if(oil) oil.addEventListener('change',()=>{link.href=customOrderHref(p,oil.checked);});
+    link.addEventListener('click',()=>trackEvent('clic_anadir_pedido',{origen:'creador_pizza'}));
+  });
+
   screen.appendChild(btn('Volver a probar',startCustomPizza,true));
 
   const order=document.createElement('a');
-  order.href='https://www.lapizzeriamonzon.com';order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
+  order.href=ORDER_SITE;order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
   order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
   order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
   order.innerHTML='<span><strong>www.lapizzeriamonzon.com</strong></span>';
