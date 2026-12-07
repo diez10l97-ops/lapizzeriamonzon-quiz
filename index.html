@@ -1237,7 +1237,7 @@ const CUSTOM_FAMILIES={
   },
   extra:{
     label:"✨ Complementos",
-    items:["Huevo","Piña","Miel","Salsa BBQ","Aceite picante"]
+    items:["Huevo","Piña","Miel","Salsa BBQ"]
   }
 };
 
@@ -1291,7 +1291,7 @@ const CUSTOM_STYLE={
   creamy:["Crema de trufa","Huevo","Scamorza ahumada","Parmesano","Champiñones","Queso de cabra"],
   intense:["Gorgonzola","Ceps","Longaniza","Chorizo picante","Scamorza ahumada","Parmesano"],
   sweet:["Miel","Cebolla caramelizada","Piña","Queso de cabra","Brie","Sobrasada"],
-  spicy:["Chorizo picante","Aceite picante","Gorgonzola","Longaniza","Cebolla caramelizada"],
+  spicy:["Chorizo picante","Gorgonzola","Longaniza","Cebolla caramelizada","Queso de cabra"],
   fresh:["Rúcula","Tomates cherry","Albahaca fresca","Parmesano","Jamón ibérico","Atún"],
   balanced:["Champiñones","Parmesano","Tomates cherry","Cebolla","Provolone","Alcachofas"]
 };
@@ -1476,29 +1476,48 @@ function customPairScore(a,b){
   return (CUSTOM_PAIR[a]?.[b]||CUSTOM_PAIR[b]?.[a]||0);
 }
 
+function customBaseHasTruffle(base){
+  return base==='tomato_truffle' || base==='cream_truffle';
+}
+
 function customBaseScore(base,x){
-  if(base==='truffle'){
-    if(["Champiñones","Huevo","Parmesano","Scamorza ahumada","Ceps","Beicon","Queso de cabra"].includes(x)) return 4;
+  const hasTruffle=customBaseHasTruffle(base);
+
+  if(hasTruffle){
+    if(["Champiñones","Huevo","Parmesano","Scamorza ahumada","Ceps","Beicon","Queso de cabra","Longaniza"].includes(x)) return 4;
     if(["Atún","Piña","Salsa BBQ","Frankfurt"].includes(x)) return -8;
   }
-  if(base==='cream'){
-    if(["Crema de trufa","Champiñones","Huevo","Parmesano","Beicon","Scamorza ahumada","Gorgonzola","Ceps"].includes(x)) return 3;
+
+  if(base==='cream' || base==='cream_truffle'){
+    if(["Champiñones","Huevo","Parmesano","Beicon","Scamorza ahumada","Gorgonzola","Ceps"].includes(x)) return 3;
     if(["Atún","Piña","Salsa BBQ","Mermelada de arándanos"].includes(x)) return -4;
   }
+
   if(base==='jam'){
     if(["Brie","Gorgonzola","Queso de cabra","Scamorza ahumada","Parmesano","Jamón ibérico"].includes(x)) return 4;
-    if(["Atún","Salsa BBQ","Aceite picante","Frankfurt","Burguer 100% vacuno"].includes(x)) return -7;
+    if(["Atún","Salsa BBQ","Frankfurt","Burguer 100% vacuno"].includes(x)) return -7;
   }
-  if(base==='tomato'){
+
+  if(base==='tomato' || base==='tomato_truffle'){
     if(["Atún","Longaniza","Jamón york","Chorizo picante","Burguer 100% vacuno","Frankfurt","Tomates cherry"].includes(x)) return 1;
   }
   return 0;
 }
 
 function customResolveBase(){
-  if(customAnswers.base && customAnswers.base!=='auto') return customAnswers.base;
   const p=customAnswers.primary, s=customAnswers.secondary, st=customAnswers.style;
-  if(st==='creamy' || [p,s].includes("Crema de trufa")) return 'cream';
+  const truffleWanted = customAnswers.base==='truffle' || [p,s].includes("Crema de trufa");
+
+  if(truffleWanted){
+    // La trufa SIEMPRE va integrada en una base real:
+    // nata + trufa si el perfil es cremoso; tomate + trufa en el resto.
+    if(st==='creamy' || customAnswers.base==='cream') return 'cream_truffle';
+    return 'tomato_truffle';
+  }
+
+  if(customAnswers.base && customAnswers.base!=='auto') return customAnswers.base;
+
+  if(st==='creamy') return 'cream';
   if(st==='sweet' && [p,s].some(x=>["Brie","Gorgonzola","Queso de cabra"].includes(x))) return Math.random()<.25?'jam':'none';
   return 'tomato';
 }
@@ -1513,15 +1532,25 @@ function customJaccard(a,b){
 
 function customMenuSimilarity(base,toppings){
   let best={score:0,name:null};
+
+  const normalizedBase =
+    base==='tomato_truffle' ? 'tomato' :
+    base==='cream_truffle' ? 'cream' :
+    base;
+
+  // Para comparar con la carta, la trufa de base se añade solo a efectos de similitud.
+  const similarityToppings = customBaseHasTruffle(base)
+    ? [...toppings,"Crema de trufa"]
+    : toppings;
+
   CUSTOM_MENU.forEach(p=>{
-    const baseScore=p.b===base?1:0;
-    const top=customJaccard(toppings,p.t);
+    const baseScore=p.b===normalizedBase?1:0;
+    const top=customJaccard(similarityToppings,p.t);
     const score=top*.85+baseScore*.15;
     if(score>best.score) best={score,name:p.n};
   });
   return best;
 }
-
 function customIngredientScore(x,current,base,style,variant){
   let score=0;
 
@@ -1547,8 +1576,7 @@ function customIngredientScore(x,current,base,style,variant){
   // Reglas fuertes de equilibrio.
   if(current.includes("Atún") && ["Miel","Salsa BBQ","Burguer 100% vacuno","Sobrasada"].includes(x)) score-=15;
   if(current.includes("Burguer 100% vacuno") && ["Atún","Miel","Piña"].includes(x)) score-=12;
-  if(current.includes("Crema de trufa") && ["Atún","Piña","Salsa BBQ"].includes(x)) score-=14;
-  if(current.includes("Mermelada de arándanos") && ["Atún","Frankfurt","Salsa BBQ","Aceite picante"].includes(x)) score-=20;
+    if(current.includes("Mermelada de arándanos") && ["Atún","Frankfurt","Salsa BBQ"].includes(x)) score-=20;
 
   return score;
 }
@@ -1562,87 +1590,175 @@ function customAutoPick(family,exclude=[]){
 function customBuildOne(variant,usedSignatures){
   const base=customResolveBase();
   const target=Math.max(3,Math.min(6,Number(customAnswers.count)||4));
-  const chosen=[];
+  const forbidden=new Set(["Crema de trufa","Aceite picante"]);
+  let chosen=[];
 
   let primary=customAnswers.primary;
-  if(!primary) primary=customAutoPick(customAnswers.primaryFamily,[]);
-  if(primary && !(base==='truffle' && primary==='Crema de trufa')) chosen.push(primary);
+  if(forbidden.has(primary)) primary=null;
+  if(!primary) primary=customAutoPick(customAnswers.primaryFamily,["Crema de trufa","Aceite picante"]);
+  if(primary && !forbidden.has(primary)) chosen.push(primary);
 
   let secondary=customAnswers.secondary;
+  if(forbidden.has(secondary)) secondary=null;
   if(!secondary){
-    // Elegir el secundario que mejor combine con el principal dentro de la familia elegida.
     let pool=customAnswers.secondaryFamily && customAnswers.secondaryFamily!=='any'
       ? CUSTOM_FAMILIES[customAnswers.secondaryFamily].items
       : customAllIngredients();
-    pool=pool.filter(x=>x!==primary);
-    pool.sort((a,b)=>customIngredientScore(b,chosen,base,customAnswers.style,variant)-customIngredientScore(a,chosen,base,customAnswers.style,variant));
-    secondary=pool[variant%Math.min(3,pool.length)]||pool[0];
-  }
-  if(secondary && secondary!==primary && !(base==='truffle' && secondary==='Crema de trufa')) chosen.push(secondary);
 
-  const all=customAllIngredients().filter(x=>!chosen.includes(x) && !(base==='truffle' && x==='Crema de trufa'));
+    pool=pool.filter(x=>x!==primary && !forbidden.has(x));
+    pool.sort((a,b)=>
+      customIngredientScore(b,chosen,base,customAnswers.style,variant)
+      -customIngredientScore(a,chosen,base,customAnswers.style,variant)
+    );
+    secondary=pool[variant%Math.max(1,Math.min(4,pool.length))]||pool[0];
+  }
+  if(secondary && secondary!==primary && !forbidden.has(secondary)) chosen.push(secondary);
+
+  const all=customAllIngredients().filter(x=>!forbidden.has(x));
+
+  // En estilo picante alternamos:
+  // variantes 0/2: intentamos que el picante sea chorizo;
+  // variantes 1/3: dejamos el picante como aceite casero opcional.
+  const spicyStyle=customAnswers.style==='spicy';
+  const preferChorizo=spicyStyle && variant%2===0;
+
+  if(preferChorizo && !chosen.includes("Chorizo picante") && chosen.length<target){
+    // Solo lo añadimos si no contradice una combinación claramente mala.
+    const chorizoScore=customIngredientScore("Chorizo picante",chosen,base,'spicy',variant);
+    if(chorizoScore>-5) chosen.push("Chorizo picante");
+  }
+
   while(chosen.length<target){
     const ranked=all
       .filter(x=>!chosen.includes(x))
       .map(x=>({x,s:customIngredientScore(x,chosen,base,customAnswers.style,variant)}))
       .sort((a,b)=>b.s-a.s);
 
-    // Entre los mejores, variar ligeramente cada recomendación.
-    const window=ranked.slice(0,Math.min(6,ranked.length));
-    const pick=window[(variant+chosen.length)%Math.min(3,window.length)] || window[0];
+    const window=ranked.slice(0,Math.min(8,ranked.length));
+    const pick=window[(variant*2+chosen.length)%Math.max(1,Math.min(5,window.length))] || window[0];
     if(!pick) break;
     chosen.push(pick.x);
   }
 
-  // Si se parece demasiado a una pizza de carta, sustituir el ingrediente menos fijado.
+  // Si se parece demasiado a una pizza de carta, sustituimos ingredientes no fijados.
   let sim=customMenuSimilarity(base,chosen);
   let attempts=0;
-  while(sim.score>=0.76 && attempts<8){
+  while(sim.score>=0.76 && attempts<10){
     attempts++;
-    const protectedSet=new Set([customAnswers.primary,customAnswers.secondary].filter(Boolean));
+    const protectedSet=new Set(
+      [customAnswers.primary,customAnswers.secondary]
+        .filter(x=>x && !forbidden.has(x))
+    );
+
     let idxToReplace=-1;
     for(let i=chosen.length-1;i>=0;i--){
-      if(!protectedSet.has(chosen[i])){idxToReplace=i;break;}
+      if(!protectedSet.has(chosen[i])){ idxToReplace=i; break; }
     }
     if(idxToReplace<0) break;
 
+    const currentWithout=chosen.filter((_,i)=>i!==idxToReplace);
     const alternatives=all
       .filter(x=>!chosen.includes(x))
-      .map(x=>({x,s:customIngredientScore(x,chosen.filter((_,i)=>i!==idxToReplace),base,customAnswers.style,variant+attempts)}))
+      .map(x=>({x,s:customIngredientScore(x,currentWithout,base,customAnswers.style,variant+attempts)}))
       .sort((a,b)=>b.s-a.s);
 
     if(!alternatives.length) break;
-    chosen[idxToReplace]=alternatives[Math.min(attempts,alternatives.length-1)].x;
+    chosen[idxToReplace]=alternatives[(attempts-1)%Math.min(6,alternatives.length)].x;
     sim=customMenuSimilarity(base,chosen);
   }
 
-  let signature=base+"|"+[...chosen].sort().join("|");
-  if(usedSignatures.has(signature)){
-    // Variación final si coincidiera exactamente.
-    const protectedSet=new Set([customAnswers.primary,customAnswers.secondary].filter(Boolean));
-    const repl=chosen.findIndex(x=>!protectedSet.has(x));
-    if(repl>=0){
-      const alt=all.filter(x=>!chosen.includes(x))
-        .sort((a,b)=>customIngredientScore(b,chosen,base,customAnswers.style,variant+9)-customIngredientScore(a,chosen,base,customAnswers.style,variant+9))[0];
-      if(alt) chosen[repl]=alt;
-    }
-    signature=base+"|"+[...chosen].sort().join("|");
+  // GARANTÍA DE UNICIDAD:
+  // si la combinación ya existe, probamos de forma sistemática sustituciones
+  // hasta obtener una firma que no esté usada.
+  const protectedSet=new Set(
+    [customAnswers.primary,customAnswers.secondary]
+      .filter(x=>x && !forbidden.has(x))
+  );
+
+  const signatureOf=(arr)=>base+"|"+[...arr].sort().join("|");
+  let signature=signatureOf(chosen);
+  let uniquenessAttempts=0;
+
+  while(usedSignatures.has(signature) && uniquenessAttempts<120){
+    uniquenessAttempts++;
+
+    const replaceable=[];
+    chosen.forEach((x,i)=>{
+      if(!protectedSet.has(x)) replaceable.push(i);
+    });
+
+    if(!replaceable.length) break;
+
+    const slot=replaceable[(uniquenessAttempts-1)%replaceable.length];
+    const currentWithout=chosen.filter((_,i)=>i!==slot);
+
+    const candidates=all
+      .filter(x=>!currentWithout.includes(x))
+      .map(x=>({
+        x,
+        s:customIngredientScore(
+          x,currentWithout,base,customAnswers.style,
+          variant+uniquenessAttempts+11
+        )
+      }))
+      .sort((a,b)=>b.s-a.s);
+
+    if(!candidates.length) break;
+
+    // Recorremos candidatos distintos, no siempre el primero.
+    const candidate=candidates[(uniquenessAttempts-1)%candidates.length];
+    chosen[slot]=candidate.x;
+    signature=signatureOf(chosen);
   }
+
+  // Salvaguarda extrema: si aún coincidiera, construimos una variante
+  // recorriendo combinaciones de un ingrediente libre hasta encontrar una única.
+  if(usedSignatures.has(signature)){
+    const replaceable=[];
+    chosen.forEach((x,i)=>{
+      if(!protectedSet.has(x)) replaceable.push(i);
+    });
+
+    outer:
+    for(const slot of replaceable){
+      const currentWithout=chosen.filter((_,i)=>i!==slot);
+      for(const candidate of all){
+        if(currentWithout.includes(candidate)) continue;
+        const test=[...currentWithout];
+        test.splice(slot,0,candidate);
+        const testSig=signatureOf(test);
+        if(!usedSignatures.has(testSig)){
+          chosen=test;
+          signature=testSig;
+          break outer;
+        }
+      }
+    }
+  }
+
   usedSignatures.add(signature);
 
-  return {base,toppings:chosen,similarity:customMenuSimilarity(base,chosen)};
+  const optionalSpicyOil = spicyStyle && !chosen.includes("Chorizo picante");
+
+  return {
+    base,
+    toppings:chosen,
+    optionalSpicyOil,
+    similarity:customMenuSimilarity(base,chosen)
+  };
 }
 
 function customPizzaName(p,index){
   const t=p.toppings;
   const has=(x)=>t.includes(x);
+  const hasTruffleBase=customBaseHasTruffle(p.base);
 
   const rules=[
     [has("Sobrasada")&&has("Miel"),["La Sobrasada Dorada","La Dulce Brava","La Miel Picante","La Balear Dulce"]],
     [has("Jamón ibérico")&&has("Rúcula"),["La Ibérica Verde","La Serrana Fresca","La Ibérica Viva","La Verde Ibérica"]],
-    [has("Crema de trufa")&&has("Champiñones"),["La Bosque Cremosa","La Tartufa Negra","La Trufada del Bosque","La Noche de Trufa"]],
-    [has("Crema de trufa"),["La Trufada","La Crema Negra","La Tartufa","La Trufa Ahumada"]],
-    [has("Longaniza")&&has("Aceite picante"),["La Longaniza Brava","La Fuego de Monzón","La Brava Aragonesa","La Longaniza Infernal"]],
+    [hasTruffleBase&&has("Champiñones"),["La Bosque Cremosa","La Tartufa Negra","La Trufada del Bosque","La Noche de Trufa"]],
+    [hasTruffleBase,["La Trufada","La Crema Negra","La Tartufa","La Trufa Ahumada"]],
+    [has("Longaniza")&&customAnswers.style==="spicy",["La Longaniza Brava","La Fuego de Monzón","La Brava Aragonesa","La Longaniza Infernal"]],
     [has("Longaniza")&&has("Ceps"),["La Montañesa","La Bosque de Monzón","La Ceps Aragonesa","La Pirenaica"]],
     [has("Burguer 100% vacuno")&&has("Gorgonzola"),["La Burger Azul","La Vacuna Intensa","La Blue Burger","La Bestia Azul"]],
     [has("Burguer 100% vacuno")&&has("Salsa BBQ"),["La Brasa BBQ","La Bestia Barbacoa","La Burger Ahumada","La BBQ de la Casa"]],
@@ -1673,10 +1789,10 @@ function customBaseLabel(base){
     cream:"Base de nata",
     none:"Sin salsa de base",
     jam:"Base de mermelada de arándanos",
-    truffle:"Base con crema de trufa"
+    tomato_truffle:"Base de tomate con trufa",
+    cream_truffle:"Base de nata con trufa"
   }[base]||"Base personalizada";
 }
-
 function customWhy(p){
   const s=customAnswers.style;
   const styleText={
@@ -1692,11 +1808,16 @@ function customWhy(p){
 
 function customCard(p,index){
   const name=customPizzaName(p,index);
+  const spicyOptional=p.optionalSpicyOil
+    ? `<div class="ingredients" style="margin-top:7px;color:#ffb36b">🌶️ Opcional: aceite picante casero · no cuenta como ingrediente</div>`
+    : '';
+
   return `<div class="pizza" style="margin-top:12px">
     <div class="pg-mini">PIZZA ${index+1} DE 4</div>
     <h3 style="margin:5px 0 8px">${name}</h3>
     <div><b>${customBaseLabel(p.base)}</b></div>
     <div class="ingredients">${p.toppings.join(' · ')}</div>
+    ${spicyOptional}
   </div>`;
 }
 
@@ -1706,11 +1827,28 @@ function buildCustomRecommendations(){
 
   const used=new Set();
   const proposals=[];
-  for(let i=0;i<4;i++) proposals.push(customBuildOne(i,used));
+
+  for(let i=0;i<4;i++){
+    let proposal=customBuildOne(i,used);
+
+    // Doble comprobación: nunca dos tarjetas con la misma base + mismos ingredientes.
+    // customBuildOne ya garantiza unicidad, pero verificamos de nuevo aquí.
+    let sig=proposal.base+"|"+[...proposal.toppings].sort().join("|");
+    let safety=0;
+    while(
+      proposals.some(p=>p.base+"|"+[...p.toppings].sort().join("|")===sig)
+      && safety<30
+    ){
+      safety++;
+      proposal=customBuildOne(i+safety*7,used);
+      sig=proposal.base+"|"+[...proposal.toppings].sort().join("|");
+    }
+
+    proposals.push(proposal);
+  }
 
   screen.innerHTML=`<div class="pg-mini">CREADAS PARA TI</div>
     <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div>
-    
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
 
   screen.appendChild(pgBtn('✨ Diseñar otras pizzas',startCustomPizza,'primary'));
