@@ -1079,7 +1079,7 @@ function smartRecommendations(rank){
   return recs.slice(0,4).map(n=>({n,s:recRank.find(x=>x.n===n)?.s||0}));
 }
 const ORDER_SITE='https://pizzeria-monzon--pizzeria-monzon-nextjs.europe-west4.hosted.app';
-const MENU_ORDER_IDS={"Americana": "item-IYHSl4FNSjY9AZI3kyns", "Barbacoa": "item-0fOH9RwT24Kc5lcMcawz", "4 Quesos": "item-h3gyBr3aBcvwoZrk5lkL", "Carbonara": "item-5Ccs1utO5hlK5A54zyLp", "Margarita": "item-u8F2kHK3Rx42IXUVT4HS", "Tropical": "item-0RdQasKCBy9n1gPEsSC3", "Jamón": "item-3z3pagbMAvkb0StaUuqq", "Beicon": "item-PBnfrqKt94WHQA95QjSL", "Sofía": "item-Neq11PaDTJnclLYzUAxf", "Vegetariana": "item-k8lt4s8ybfgt1VtiOumd", "Regina": "item-j8gTgrquf4DssJtdRXSV", "4 Stagioni": "item-G0U3XyrKmtf9JhMCoh0T", "Monzón": "item-URx40vldF7403EGDqujd", "Marquigiana": "item-JFwHHG9VpeeGJKHnRiGQ", "Diavola": "item-0h0N12WJ9f9knmf7OYo6", "Trufa": "item-k3TKDgLIw0FXYtKzQB7J", "Burguer": "item-bIHc6mIlntTbWameAzxQ", "Ibérica": "item-kIoyYLypzUyhzrJZ9vNe", "Bianca": "item-Adme3pbJwhvHzEdyItH0", "Tartufata": "item-S45hSt0XXrIqtmtiPDP1", "Toscana": "item-xqL9IlHDZnyipYUEnjOP", "Calabresa": "item-mqh0k2hfIYxziNl3HGRr", "Sette Formaggi": "item-GZ3t1u4OpLv7hzBlAcMR", "Inferno": "item-YE3d8jQkvflM5lb6oBLO", "Suprema": "item-4wzrjCelXBt3VdgxOIy3"};
+const MENU_ORDER_IDS={"Americana": "item-IYHSl4FNSjY9AZI3kyns", "Barbacoa": "item-0fOH9RwT24Kc5lcMcawz", "4 Quesos": "item-h3gyBr3aBcvwoZrk5lkL", "Carbonara": "item-5Ccs1utO5hlK5A54zyLp", "Margarita": "item-u8F2kHK3Rx42IXUVT4HS", "Tropical": "item-0RdQasKCBy9n1gPEsSC3", "Jamón": "item-3z3pagbMAvkb0StaUuqq", "Beicon": "item-PBnfrqKt94WHQA95QjSL", "Sofía": "item-Neq11PaDTJnclLYzUAxf", "Vegetariana": "item-k8lt4s8ybfgt1VtiOumd", "Regina": "item-j8gTgrquf4DssJtdRXSV", "4 Stagioni": "item-G0U3XyrKmtf9JhMCoh0T", "Monzón": "item-URx40vldF7403EGDqujd", "Marquigiana": "item-JFwHHG9VpeeGJKHnRiGQ", "Diávola": "item-0h0N12WJ9f9knmf7OYo6", "Trufa": "item-k3TKDgLIw0FXYtKzQB7J", "Burguer": "item-bIHc6mIlntTbWameAzxQ", "Ibérica": "item-kIoyYLypzUyhzrJZ9vNe", "Bianca": "item-Adme3pbJwhvHzEdyItH0", "Tartufata": "item-S45hSt0XXrIqtmtiPDP1", "Toscana": "item-xqL9IlHDZnyipYUEnjOP", "Calabresa": "item-mqh0k2hfIYxziNl3HGRr", "Sette Formaggi": "item-GZ3t1u4OpLv7hzBlAcMR", "Inferno": "item-YE3d8jQkvflM5lb6oBLO", "Suprema": "item-4wzrjCelXBt3VdgxOIy3"};
 function customOrderHref(p,oil=false){
   const toppings=[...p.toppings];
   if(oil && !toppings.includes('Aceite picante casero')) toppings.push('Aceite picante casero');
@@ -1091,7 +1091,8 @@ function card(name,main=false){
   const info=document.createElement('div');info.innerHTML=`<strong>${name}</strong><div class="ingredients">${p.i}</div>`;
   const order=document.createElement('a');order.className='pizza-order-link pizza-menu-order';
   order.textContent='Añadir al pedido';
-  order.href=ORDER_SITE+'/pizza-de-carta?id='+encodeURIComponent(MENU_ORDER_IDS[name].replace(/^item-/,''));
+  const productId=MENU_ORDER_IDS[name];
+  order.href=productId ? ORDER_SITE+'/pizza-de-carta?id='+encodeURIComponent(productId.replace(/^item-/,'')) : ORDER_SITE;
   order.addEventListener('click',()=>trackEvent('clic_anadir_pedido',{origen:'cuestionario_carta',pizza:name}));
   info.appendChild(order);
   d.appendChild(photo);d.appendChild(info);return d;
