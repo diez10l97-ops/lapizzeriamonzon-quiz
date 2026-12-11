@@ -667,7 +667,7 @@ body.custom-flow .custom-nav{display:grid;grid-template-columns:1fr 1fr;gap:clam
 .question-heading p{color:#d5d7dc;font-size:clamp(12px,min(3vw,2.7dvh),27px);line-height:1.2;margin:0}
 .question-options{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--option-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--option-rows,4),minmax(44px,1fr));gap:clamp(5px,1.2dvh,14px);overflow:auto;align-content:stretch}
 .question-option{container-type:size;display:flex;align-items:center;justify-content:center;text-align:center;min-height:0;min-width:0;padding:clamp(3px,.9dvh,10px);border:1px solid #59616b;border-radius:clamp(10px,2vw,22px);background:linear-gradient(155deg,#25323f,#111a23);color:#fff;font:800 16px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
-.question-option span{display:block;width:100%;font-size:clamp(12px,min(8.7cqw,38cqh),64px);line-height:1.12;overflow-wrap:anywhere}
+.question-option span{display:block;width:100%;min-width:0;font-size:clamp(14px,min(19cqw,42cqh),80px);line-height:1.1;overflow-wrap:normal;word-break:normal;text-wrap:balance}
 .question-option.previous-choice{border:2px solid #ffbc68;background:#49321c}
 .question-option:active{background:#82212b}
 .question-option:focus-visible,.custom-nav button:focus-visible,.custom-launch:focus-visible,.custom-order-home:focus-visible{outline:3px solid #ffbd75;outline-offset:-4px}
@@ -1207,7 +1207,7 @@ let customAnswers={};
    "Carbonara" NO existe como ingrediente: se construye con base de nata. */
 const CUSTOM_FAMILIES={
   meat:{
-    label:"🥩 Carne o embutidos",
+    label:"🥩 Carnes y embutidos",
     items:["Longaniza","Burguer 100% vacuno","Beicon","Jamón york","Chorizo picante","Sobrasada","Jamón ibérico","Frankfurt","Pulled pork"]
   },
   cheese:{
@@ -1321,8 +1321,8 @@ function customAllIngredients(){
 let customHistory=[];
 const customFields=['base','primaryFamily','primary','secondaryFamily','secondary','style','count'];
 const customPages=['base','primaryFamily','primary','secondaryFamily','secondary','style','count'];
-const customPageTitles={base:'¿Qué base quieres?',primaryFamily:'¿Qué tipo de ingrediente quieres como protagonista?',primary:'Elige tu ingrediente principal',secondaryFamily:'¿Qué tipo de ingrediente quieres añadir?',secondary:'Elige tu ingrediente secundario',style:'¿Qué estilo te apetece?',count:'¿Cuántos ingredientes quieres?'};
-const customDescriptions={base:'Elige la base de tu pizza.',primaryFamily:'Elige una familia o deja que decidamos por ti.',primary:'El ingrediente protagonista de tu pizza.',secondaryFamily:'Añade un segundo sabor o déjanos sorprenderte.',secondary:'Elige el segundo ingrediente de tu pizza.',style:'El toque que dará personalidad a tu combinación.',count:'La base no cuenta. Nosotros completaremos tu pizza.'};
+const customPageTitles={base:'Base de la pizza',primaryFamily:'Ingrediente principal',primary:'Ingrediente principal',secondaryFamily:'Ingrediente secundario',secondary:'Ingrediente secundario',style:'Estilo de pizza',count:'Número de ingredientes'};
+const customDescriptions={base:'Elige la salsa.',primaryFamily:'Elige una categoría.',primary:'Elige un ingrediente.',secondaryFamily:'Elige otra categoría o repite.',secondary:'Elige otro ingrediente.',style:'Elige el sabor que prefieres.',count:'Sin contar la base ni la mozzarella.'};
 function startCustomPizza(){
   document.body.classList.remove('home-mode','start-screen','custom-result');
   document.body.classList.add('custom-flow');
@@ -1397,6 +1397,22 @@ function updateQuizViewport(){
   const cols=w>=650&&height<600?Math.min(4,Math.ceil(count/2)):w>=480&&height<600?Math.min(3,Math.ceil(count/2)):w>=650?Math.min(3,Math.ceil(count/2)):w>=270&&count>=4?2:1;
   grid.style.setProperty('--option-cols',cols);
   grid.style.setProperty('--option-rows',Math.ceil(count/cols));
+  // Fit each label to the actual usable tile, not the viewport alone.
+  for(const button of grid.querySelectorAll('.question-option')){
+    const label=button.querySelector('span');
+    const cs=getComputedStyle(button);
+    const width=button.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const height=button.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    if(width<=0||height<=0)continue;
+    let lo=10,hi=Math.max(lo,Math.floor(Math.min(80,width*.21,height*.44)));
+    while(lo<hi){
+      const mid=Math.ceil((lo+hi)/2);
+      label.style.fontSize=mid+'px';
+      if(label.scrollHeight<=height+1 && label.scrollWidth<=width+1)lo=mid;
+      else hi=mid-1;
+    }
+    label.style.fontSize=lo+'px';
+  }
 }
 window.addEventListener('resize',updateQuizViewport);
 window.addEventListener('orientationchange',updateQuizViewport);
