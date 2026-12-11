@@ -667,7 +667,7 @@ body.custom-flow .custom-nav{display:grid;grid-template-columns:1fr 1fr;gap:clam
 .question-heading p{color:#d5d7dc;font-size:clamp(12px,min(3vw,2.7dvh),27px);line-height:1.2;margin:0}
 .question-options{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--option-cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--option-rows,4),minmax(44px,1fr));gap:clamp(5px,1.2dvh,14px);overflow:auto;align-content:stretch}
 .question-option{container-type:size;display:flex;align-items:center;justify-content:center;text-align:center;min-height:0;min-width:0;padding:clamp(3px,.9dvh,10px);border:1px solid #59616b;border-radius:clamp(10px,2vw,22px);background:linear-gradient(155deg,#25323f,#111a23);color:#fff;font:800 16px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
-.question-option span{display:block;width:100%;min-width:0;font-size:clamp(14px,min(19cqw,42cqh),80px);line-height:1.1;overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.question-option span{display:block;width:100%;min-width:0;font-size:clamp(12px,min(16.15cqw,35.7cqh),68px);line-height:1.1;overflow-wrap:normal;word-break:normal;text-wrap:balance}
 .question-option.previous-choice{border:2px solid #ffbc68;background:#49321c}
 .question-option:active{background:#82212b}
 .question-option:focus-visible,.custom-nav button:focus-visible,.custom-launch:focus-visible,.custom-order-home:focus-visible{outline:3px solid #ffbd75;outline-offset:-4px}
@@ -1411,7 +1411,7 @@ function updateQuizViewport(){
       if(label.scrollHeight<=height+1 && label.scrollWidth<=width+1)lo=mid;
       else hi=mid-1;
     }
-    label.style.fontSize=lo+'px';
+    label.style.fontSize=Math.max(8,Math.floor(lo*.85))+'px';
   }
 }
 window.addEventListener('resize',updateQuizViewport);
