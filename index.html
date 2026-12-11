@@ -12,7 +12,6 @@
   gtag('js', new Date());
   gtag('config', 'G-DM9M21MJD1');
 </script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
@@ -34,7 +33,6 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
   .pizza-photo{max-height:300px}
 }
 .track{height:8px;background:#333;border-radius:99px;overflujo:hidden;margin:16px 0}.fill{height:100%;background:#e12b2b}
-
 
 /* ===== Pizza Games · Professional ===== */
 .home-grid,.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
@@ -69,7 +67,6 @@ body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
   .home-grid,.games-grid,.pg-two{grid-template-columns:1fr}
   .game-card{min-height:0}
 }
-
 
 /* ===== PORTADA KIOSCO ===== */
 body.home-mode .wrap{
@@ -189,7 +186,6 @@ body.home-mode .card>div:first-child .muted{
 }
 body:not(.home-mode) #kioskHomeBtn{display:block}
 body:not(.home-mode) .wrap{padding-bottom:88px}
-
 .custom-summary{
   background:#242429;border:1px solid #444;border-radius:18px;padding:16px;margin:12px 0
 }
@@ -197,14 +193,12 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
   display:inline-block;padding:6px 9px;border-radius:999px;background:#303038;margin:4px;font-size:13px
 }
 .custom-name{font-size:28px;font-weight:900;margin:6px 0}
-
 @media(max-width:600px){
   .home-action{padding:18px}
   .home-action .home-emoji{font-size:46px}
   .home-action strong{font-size:23px}
   .home-action span{font-size:14px}
 }
-
 
 /* ===== INICIO CON QUIZ ABIERTO ===== */
 .start-extras{
@@ -283,9 +277,6 @@ body:not(.home-mode) .wrap{padding-bottom:88px}
     width:100%;
   }
 }
-
-
-
 
 
 /* ===== PORTADA DOS EXPERIENCIAS ===== */
@@ -398,7 +389,6 @@ body.start-screen .card>div:first-child b{
   .home-choice-copy span{font-size:13px}
   .home-choice-arrow{font-size:26px}
 }
-
 .quiz-mode-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -439,7 +429,6 @@ body.start-screen .card>div:first-child b{
   .quiz-mode-btn{min-height:88px;padding:12px 10px}
   .quiz-mode-btn strong{font-size:14px}
 }
-
 .quiz-home-intro{
   text-align:center;
   margin:2px 0 20px;
@@ -460,9 +449,7 @@ body.start-screen .card>div:first-child b{
   font-size:13px;
   line-height:1.4;
 }
-
 body.start-screen #kioskHomeBtn{display:none!important}
-
 /* ===== PORTADA FINAL LA PIZZERÍA MONZÓN ===== */
 body.start-screen{
   background:#08090d!important;
@@ -592,7 +579,6 @@ body.start-screen #kioskHomeBtn{
   .home-final-btn .arr{font-size:28px}
 }
 
-
 /* Botones de pedido compactos, sin cambiar el diseño de las tarjetas. */
 .pizza-order-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;background:#b83235;color:#fff;border:0;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;line-height:1.2;text-decoration:none;text-align:center;white-space:nowrap;cursor:pointer;margin:0;flex-shrink:0}
 .pizza-order-link:hover{background:#e12b2b;color:#fff}
@@ -660,7 +646,6 @@ body.start-screen #screen{height:100%;min-height:0!important;}
   .home-final-btn .arr{display:none;}
 }
 
-
 /* ===== CREADOR A PANTALLA COMPLETA, CON NAVEGACIÓN ===== */
 :root{--quiz-height:100vh;--quiz-height:100dvh}
 body.start-screen .wrap,body.start-screen .card,body.custom-flow .wrap,body.custom-flow .card{height:var(--quiz-height)!important;min-height:0!important;max-width:none!important;width:100%!important;margin:0!important;}
@@ -699,23 +684,20 @@ body.custom-result #screen{display:block;max-width:1000px;width:100%;margin:auto
 .launch-cta{font-size:clamp(16px,min(6cqw,10cqh),56px);font-weight:900;color:#ffdd9e}
 .custom-order-home{container-type:normal;min-height:0;border-radius:clamp(10px,2vw,22px);border:1px solid #7d8f81;background:#16251e;color:white;font-size:clamp(14px,min(4vw,4dvh),38px);font-weight:800;cursor:pointer;touch-action:manipulation}
 @media (max-height:440px){.question-heading h1{font-size:clamp(18px,4.7dvh,28px)}.question-heading p{font-size:12px}.question-kicker{font-size:10px}.question-options{gap:5px}.custom-nav button{min-height:38px;height:38px}}
-
 </style>
 </head>
 <body>
 <div class="wrap"><div class="card">
 <div style="display:flex;justify-content:space-between;gap:12px"><div><b>LA PIZZERÍA MONZÓN 🍕</b></div><div id="step" class="muted"></div></div>
 <div class="track"><div id="fill" class="fill"></div></div>
-<div id="screen"></div>
+<div id="screen"><p>Si no se carga el creador, vuelve a cargar la página.</p><a class="primary" href="https://www.lapizzeriamonzon.com">Ir a la web de pedidos</a></div>
 <nav class="custom-nav" aria-label="Navegación del cuestionario"><button type="button" onclick="customGoBack()">‹ Atrás</button><button type="button" onclick="goHomeNow(event)">⌂ Inicio</button></nav>
 </div></div>
 <button id="kioskHomeBtn" type="button" onclick="goHomeNow(event)">⌂ Inicio</button>
 <script>
-
 function trackEvent(name, params={}) {
   if (typeof gtag === 'function') gtag('event', name, params);
 }
-
 /* ===== ANALYTICS PRO =====
    Esquema común:
    - clic_boton_portada
@@ -725,19 +707,16 @@ function trackEvent(name, params={}) {
 */
 let menuQuizStartedAt=0;
 let customQuizStartedAt=0;
-
 function analyticsSecondsSince(ts){
   if(!ts) return 0;
   return Math.max(0,Math.round((Date.now()-ts)/1000));
 }
-
 function trackHomeButton(button,label){
   trackEvent('clic_boton_portada',{
     boton:button,
     texto_boton:label
   });
 }
-
 function trackMenuAnswer(questionId,questionKey,answerValue,answerLabel){
   trackEvent('cuestionario_carta_respuesta',{
     flujo:'cuestionario_carta',
@@ -747,7 +726,6 @@ function trackMenuAnswer(questionId,questionKey,answerValue,answerLabel){
     respuesta_texto:String(answerLabel).replace(/^[^\p{L}\p{N}]+/u,'').trim()
   });
 }
-
 function trackCustomAnswer(questionId,questionKey,answerValue,answerLabel){
   trackEvent('creador_pizza_respuesta',{
     flujo:'creador_pizza',
@@ -757,7 +735,6 @@ function trackCustomAnswer(questionId,questionKey,answerValue,answerLabel){
     respuesta_texto:String(answerLabel ?? answerValue ?? 'auto').replace(/^[^\p{L}\p{N}]+/u,'').trim()
   });
 }
-
 const traits=['intensidad','originalidad','carne','queso','quesoFuerte','vegetales','setas','mar','cremosidad','dulce','picante','carga','gourmet'];
 const pizzas={
 'Americana':{s:[3,2,4,1,0,0,0,0,2,0,0,3,3],i:'Tomate, mozzarella, beicon, jamón york y huevo',img:'images/americana.png'},
@@ -786,7 +763,6 @@ const pizzas={
 'Sette Formaggi':{s:[5,4,0,5,5,0,0,0,5,0,0,5,5],i:'Tomate, mozzarella, provolone, gorgonzola, brie, queso de cabra, scamorza ahumada y parmesano',img:'images/sette-formaggi.png'},
 'Inferno':{s:[5,5,5,3,3,1,0,0,3,1,5,5,5],i:'Tomate, mozzarella, chorizo picante, longaniza, gorgonzola, tomates cherry, cebolla caramelizada y aceite picante',img:'images/inferno.png'}
 };
-
 const pizzaMeta={
   "Americana":{cat:"popular",fam:["meat","ham_bacon"],tags:["egg","creamy"],pop:5},
   "4 Quesos":{cat:"popular",fam:["cheese","classic_cheese"],tags:["strong_cheese"],pop:5},
@@ -814,7 +790,6 @@ const pizzaMeta={
   "Sette Formaggi":{cat:"new_special",fam:["cheese","many_cheese"],tags:["strong_cheese","full"],pop:5},
   "Inferno":{cat:"new_special",fam:["meat","spicy_meat","longaniza"],tags:["spicy","full"],pop:5}
 };
-
 const familyPairs={
   beef:["Burguer","Suprema"],
   longaniza:["Monzón","Marquigiana","Toscana","Inferno"],
@@ -832,7 +807,6 @@ const familyPairs={
   simple_tuna:["Sofía","4 Stagioni"],
   varied_tuna:["4 Stagioni","Sofía"]
 };
-
 const hardCandidateSets={
   beef:["Burguer","Suprema"],
   longaniza:["Monzón","Marquigiana","Toscana","Inferno"],
@@ -850,14 +824,12 @@ const hardCandidateSets={
   simple_tuna:["Sofía"],
   varied_tuna:["4 Stagioni"]
 };
-
 function allowedByDynamicDetail(name){
   const detail=quizAnswers.detail;
   if(!detail || detail==='neutral' || detail==='surprise') return true;
   const set=hardCandidateSets[detail];
   return !set || set.includes(name);
 }
-
 
 const questions=[
   {q:"¿Qué tipo de pizza te apetece hoy?",k:"style",o:[
@@ -889,7 +861,6 @@ const questions=[
     ["💣 Cuanto más lleve, mejor","max"]
   ]}
 ];
-
 const dynamicQuestionByFamily={
   meat:{q:"¿Qué tipo de carne te llama más?",o:[
     ["🥩 Ternera","beef"],
@@ -927,10 +898,8 @@ const dynamicQuestionByFamily={
     ["🤷 Sorpréndeme","surprise"]
   ]}
 };
-
 let idx=0,target={},quizAnswers={};
 const screen=document.getElementById('screen'),step=document.getElementById('step'),fill=document.getElementById('fill');
-
 function btn(t,fn,primary=false){
   const b=document.createElement('button');b.type='button';b.className=primary?'primary':'choice';b.textContent=t;b.addEventListener('click',fn);return b;
 }
@@ -961,33 +930,25 @@ function render(){
   step.textContent=`${idx+1}/${totalQ}`;
   fill.style.width=(idx/totalQ*100)+'%';
   screen.innerHTML='';
-
   const staticIndex=idx<2?idx:idx-1;
   const q=isDynamic?dynamicQuestionByFamily[quizAnswers.family||'neutral']:questions[staticIndex];
-
   screen.innerHTML=`<h2>${q.q}</h2>`;
-
   q.o.forEach(([label,value])=>screen.appendChild(btn(label,()=>{
     const questionNumber=idx+1;
     const questionKey=isDynamic?'detail':q.k;
-
     if(idx===0){
       document.body.classList.remove('start-screen');
     }
-
     trackMenuAnswer(
       'q'+questionNumber,
       questionKey,
       value,
       label
     );
-
     if(isDynamic){
       quizAnswers.detail=value;
     }else{
       quizAnswers[q.k]=value;
-
-      // Integramos en la pregunta 1 la señal de "salir de lo habitual".
       if(q.k==='style'){
         const adventureFromStyle={
           classic:'known',
@@ -999,7 +960,6 @@ function render(){
         quizAnswers.adventure=adventureFromStyle[value]||'different';
       }
     }
-
     idx++;
     idx<5?render():result();
   })));
@@ -1039,82 +999,60 @@ function familyScore(name){
 function styleFeelBonus(name){
   const m=pizzaMeta[name]||{fam:[],tags:[]};
   let bonus=0;
-
-  // Sensación principal
   if(quizAnswers.feel && m.tags.includes(quizAnswers.feel)) bonus+=.06;
-
-  // Carga: las nuevas especialidades completas deben destacar.
   if(quizAnswers.load==='max'){
     if(m.tags.includes('full')) bonus+=.10;
     if(m.cat==='new_special' && name!=='Calabresa') bonus+=.08;
     if(name==='Calabresa') bonus-=.04;
   }
-
   if(quizAnswers.load==='full'){
     if(m.tags.includes('full')) bonus+=.06;
     if(m.cat==='new_special' && name!=='Calabresa') bonus+=.04;
   }
-
-  // Si quiere algo sencillo, favorecer clásicas simples y penalizar las muy cargadas.
   if(quizAnswers.load==='light'){
     if(m.cat==='classic'||name==='Margarita'||name==='Jamón'||name==='Beicon') bonus+=.05;
     if(m.tags.includes('full')) bonus-=.06;
     if(m.cat==='new_special' && name!=='Calabresa') bonus-=.05;
   }
-
   return bonus;
 }
 function commercialScore(name){
   const pop=(pizzaMeta[name]?.pop||3)/5;
   return pop;
 }
-
 function crossRuleBonus(name){
   let b=0;
   const d=quizAnswers.detail;
   const f=quizAnswers.feel;
   const l=quizAnswers.load;
   const a=quizAnswers.adventure;
-
-  // Longaniza + picante = Inferno claramente.
   if(d==='longaniza' && f==='spicy'){
     if(name==='Inferno') b+=.35;
     else if(name==='Diávola') b+=.12;
     else if(['Monzón','Marquigiana','Toscana'].includes(name)) b-=.03;
   }
-
-  // Longaniza + dulce-salado: Toscana / Marquigiana.
   if(d==='longaniza' && f==='sweet'){
     if(name==='Toscana') b+=.20;
     if(name==='Marquigiana') b+=.12;
     if(name==='Monzón') b-=.05;
   }
-
-  // Ternera: muy completa => Suprema; equilibrada => Burguer.
   if(d==='beef'){
     if((l==='max'||l==='full') && name==='Suprema') b+=.20;
     if(l==='balanced' && name==='Burguer') b+=.16;
     if(l==='light' && name==='Burguer') b+=.08;
   }
-
-  // Quesos: top/muy completa => Sette; cremosa/dulce => Bianca; clásica => 4 Quesos.
   if(d==='many_cheese' && (l==='max'||a==='top') && name==='Sette Formaggi') b+=.20;
   if((d==='creamy_cheese'||f==='sweet') && name==='Bianca') b+=.14;
   if(d==='classic_cheese' && (a==='known'||quizAnswers.style==='popular') && name==='4 Quesos') b+=.15;
-
-  // Ceps: Toscana si se busca más completa; Monzón si se busca más simple.
   if(d==='ceps'){
     if((l==='max'||l==='full') && name==='Toscana') b+=.18;
     if((l==='light'||l==='balanced') && name==='Monzón') b+=.14;
   }
-
-  // Queso de cabra: Calabresa por dulce-salado; Toscana por muy completa; Marquigiana en equilibrio.
   if(d==='goat'){
     if(f==='sweet' && name==='Calabresa') b+=.18;
     if((l==='max'||l==='full') && name==='Toscana') b+=.15;
     if(l==='balanced' && name==='Marquigiana') b+=.12;
   }
-
   return b;
 }
 function affinityScore(name,p){
@@ -1137,25 +1075,18 @@ function smartRecommendations(rank){
     if(!name || name===winner || recs.includes(name) || !pizzas[name] || recs.length>=4) return;
     recs.push(name);
   };
-
-  // Para recomendar NO usamos el filtro duro de la ganadora.
   const recRank=Object.entries(pizzas)
     .filter(([n])=>n!==winner)
     .map(([n,p])=>({n,s:affinityScore(n,p)}))
     .sort((a,b)=>b.s-a.s);
-
   const detail=quizAnswers.detail;
   const feel=quizAnswers.feel;
   const fam=quizAnswers.family;
-
-  // 1) Primero: alternativas directas de la familia/ingrediente protagonista.
   const direct=(familyPairs[detail]||hardCandidateSets[detail]||[]);
   direct
     .filter(n=>n!==winner)
     .sort((a,b)=>(recRank.find(x=>x.n===b)?.s||0)-(recRank.find(x=>x.n===a)?.s||0))
     .forEach(add);
-
-  // 2) Después: respetar la sensación elegida.
   const feelMatch=(n)=>{
     const m=pizzaMeta[n]||{fam:[],tags:[]};
     if(feel==='spicy') return m.tags.includes('spicy') || m.fam.includes('spicy_meat');
@@ -1166,27 +1097,22 @@ function smartRecommendations(rank){
     return false;
   };
   recRank.filter(x=>feelMatch(x.n)).forEach(x=>add(x.n));
-
-  // 3) Mantener, si queda hueco, la familia general elegida.
   recRank
     .filter(x=>fam==='neutral' || (pizzaMeta[x.n]?.fam||[]).includes(fam))
     .forEach(x=>add(x.n));
-
-  // 4) Relleno final solo por afinidad global.
   recRank.forEach(x=>add(x.n));
-
   return recs.slice(0,4).map(n=>({n,s:recRank.find(x=>x.n===n)?.s||0}));
 }
 const ORDER_SITE='https://pizzeria-monzon--pizzeria-monzon-nextjs.europe-west4.hosted.app';
 const MENU_ORDER_IDS={"Americana": "item-IYHSl4FNSjY9AZI3kyns", "Barbacoa": "item-0fOH9RwT24Kc5lcMcawz", "4 Quesos": "item-h3gyBr3aBcvwoZrk5lkL", "Carbonara": "item-5Ccs1utO5hlK5A54zyLp", "Margarita": "item-u8F2kHK3Rx42IXUVT4HS", "Tropical": "item-0RdQasKCBy9n1gPEsSC3", "Jamón": "item-3z3pagbMAvkb0StaUuqq", "Beicon": "item-PBnfrqKt94WHQA95QjSL", "Sofía": "item-Neq11PaDTJnclLYzUAxf", "Vegetariana": "item-k8lt4s8ybfgt1VtiOumd", "Regina": "item-j8gTgrquf4DssJtdRXSV", "4 Stagioni": "item-G0U3XyrKmtf9JhMCoh0T", "Monzón": "item-URx40vldF7403EGDqujd", "Marquigiana": "item-JFwHHG9VpeeGJKHnRiGQ", "Diávola": "item-0h0N12WJ9f9knmf7OYo6", "Trufa": "item-k3TKDgLIw0FXYtKzQB7J", "Burguer": "item-bIHc6mIlntTbWameAzxQ", "Ibérica": "item-kIoyYLypzUyhzrJZ9vNe", "Bianca": "item-Adme3pbJwhvHzEdyItH0", "Tartufata": "item-S45hSt0XXrIqtmtiPDP1", "Toscana": "item-xqL9IlHDZnyipYUEnjOP", "Calabresa": "item-mqh0k2hfIYxziNl3HGRr", "Sette Formaggi": "item-GZ3t1u4OpLv7hzBlAcMR", "Inferno": "item-YE3d8jQkvflM5lb6oBLO", "Suprema": "item-4wzrjCelXBt3VdgxOIy3"};
-// Nombres exactos de los extras en la web de pedidos; los nombres internos
-// se mantienen para no romper las reglas gastronómicas ni el histórico analítico.
 const CUSTOM_ORDER_NAMES={"Beicon":"Bacon","Jamón york":"Jamón","Chorizo picante":"Chorizo","Mozzarella":"Extra mozzarella"};
 function customOrderName(x){return CUSTOM_ORDER_NAMES[x]||x;}
 function customOrderHref(p,oil=false){
   const toppings=p.toppings.map(customOrderName);
+  const sauce=customBaseHasTruffle(p.base)?p.base.replace('_truffle',''):p.base;
+  if(customBaseHasTruffle(p.base) && !toppings.includes('Crema de trufa')) toppings.push('Crema de trufa');
   if(oil && !toppings.includes('Aceite picante casero')) toppings.push('Aceite picante casero');
-  return ORDER_SITE+'/pizza-al-gusto?base='+encodeURIComponent(p.base)+'&ing='+encodeURIComponent(toppings.join(','));
+  return ORDER_SITE+'/pizza-al-gusto?base='+encodeURIComponent(sauce)+'&ing='+encodeURIComponent(toppings.join(','));
 }
 function card(name,main=false){
   const p=pizzas[name];const d=document.createElement('div');d.className='pizza'+(main?' main':' rec');
@@ -1207,7 +1133,6 @@ function result(){
     return (pizzaMeta[b.n]?.pop||0)-(pizzaMeta[a.n]?.pop||0);
   });
   const chosen=rank[0].n;
-
   trackEvent('cuestionario_carta_completado',{
     flujo:'cuestionario_carta',
     pizza:chosen,
@@ -1218,13 +1143,10 @@ function result(){
     p4_sensacion:String(quizAnswers.feel||''),
     p5_cantidad:String(quizAnswers.load||'')
   });
-
   trackEvent('pizza_carta_elegida',{
     flujo:'cuestionario_carta',
     pizza:chosen
   });
-
-  // Mantener eventos históricos ya existentes para no perder continuidad.
   trackEvent('quiz_complete',{pizza:chosen});
   const pizzaEvent='pizza_'+chosen.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
   trackEvent(pizzaEvent);
@@ -1239,14 +1161,12 @@ function result(){
   screen.appendChild(box);
   trackEvent('recommendations_open',{pizza:chosen,automatic:true});
   const retry=btn('Volver a probar',()=>{trackEvent('quiz_retry',{pizza:chosen});idx=0;target={};quizAnswers={};render();},true);screen.appendChild(retry);
-
   const order=document.createElement('a');
   order.href=ORDER_SITE;order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
   order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
   order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
   order.innerHTML='<span><strong>www.lapizzeriamonzon.com</strong></span>';
   order.addEventListener('click',()=>trackEvent('order_web_click',{pizza:chosen}));screen.appendChild(order);
-
   const review=document.createElement('a');
   review.href='https://g.page/r/CRaHslLjK1-MEBE/review';review.target='_blank';review.rel='noopener noreferrer';review.className='primary';
   review.style.display='flex';review.style.width='100%';review.style.boxSizing='border-box';review.style.flexDirection='column';
@@ -1255,8 +1175,6 @@ function result(){
   review.addEventListener('click',()=>trackEvent('review_click',{pizza:chosen}));screen.appendChild(review);
 }
 
-
-
 /* ===== INICIO PRINCIPAL ===== */
 function showLandingPage(){
   document.body.classList.remove('home-mode','custom-flow','custom-result');
@@ -1264,7 +1182,7 @@ function showLandingPage(){
   customAnswers={}; customHistory=[];
   idx=0; target={}; quizAnswers={}; step.textContent=''; fill.style.width='0%';
   screen.innerHTML=`<div class="custom-landing">
-    <div class="custom-landing-logo"><img src="data:image/webp;base64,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" alt="La Pizzería Monzón"></div>
+    <div class="custom-landing-logo"><img src="data:image/webp;base64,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" alt="La Pizzería Monzón"></div>
     <button id="homeCustomChoice" type="button" class="custom-launch">
       <span class="launch-emoji" aria-hidden="true">🍕</span>
       <strong>CREA TU PIZZA AL GUSTO</strong>
@@ -1283,10 +1201,8 @@ function showLandingPage(){
   });
   screen.scrollTop=0; window.scrollTo(0,0);
 }
-
 /* ===== TE CREAMOS TU PIZZA AL GUSTO ===== */
 let customAnswers={};
-
 /* Familias reales de ingredientes de La Pizzería Monzón.
    "Carbonara" NO existe como ingrediente: se construye con base de nata. */
 const CUSTOM_FAMILIES={
@@ -1315,7 +1231,6 @@ const CUSTOM_FAMILIES={
     items:["Huevo","Crema de trufa","Miel","Salsa BBQ"]
   }
 };
-
 const CUSTOM_BASES={
   tomato:{label:"🍅 Tomate",ingredients:["Tomate"]},
   cream:{label:"🤍 Nata",ingredients:["Nata"]},
@@ -1324,7 +1239,6 @@ const CUSTOM_BASES={
   truffle:{label:"🍄 Y añádele trufa",ingredients:["Crema de trufa"]},
   auto:{label:"🎲 Me da igual",ingredients:[]}
 };
-
 /* Compatibilidad gastronómica: cuanto mayor el valor, mejor pareja. */
 const CUSTOM_PAIR={
   "Pulled pork":{"Salsa BBQ":10,"Cebolla caramelizada":10,"Jalapeños":9,"Queso manchego":8,"Provolone":8,"Cebolla":7,"Tomate deshidratado":6,"Miel":5,"Piña":6},
@@ -1364,7 +1278,6 @@ const CUSTOM_PAIR={
   "Salsa BBQ":{"Burguer 100% vacuno":10,"Beicon":8,"Frankfurt":9,"Cebolla caramelizada":7},
   "Aceite picante":{"Chorizo picante":9,"Longaniza":8,"Gorgonzola":7,"Tomates cherry":6}
 };
-
 const CUSTOM_STYLE={
   creamy:["Crema de trufa","Huevo","Scamorza ahumada","Parmesano","Champiñones","Queso de cabra"],
   intense:["Gorgonzola","Ceps","Longaniza","Chorizo picante","Scamorza ahumada","Parmesano","Pulled pork","Tomate deshidratado"],
@@ -1373,7 +1286,6 @@ const CUSTOM_STYLE={
   fresh:["Rúcula","Tomates cherry","Albahaca fresca","Parmesano","Jamón ibérico","Atún","Tomate deshidratado"],
   balanced:["Champiñones","Parmesano","Tomates cherry","Cebolla","Provolone","Alcachofas"]
 };
-
 /* Carta actual, separando las bases para poder penalizar copias. */
 const CUSTOM_MENU=[
   {n:"Americana",b:"tomato",t:["Beicon","Jamón york","Huevo"]},
@@ -1402,11 +1314,9 @@ const CUSTOM_MENU=[
   {n:"Sette Formaggi",b:"tomato",t:["Provolone","Gorgonzola","Brie","Queso de cabra","Scamorza ahumada","Parmesano"]},
   {n:"Inferno",b:"tomato",t:["Chorizo picante","Longaniza","Gorgonzola","Tomates cherry","Cebolla caramelizada","Aceite picante"]}
 ];
-
 function customAllIngredients(){
   return Object.values(CUSTOM_FAMILIES).flatMap(f=>f.items);
 }
-
 /* Navegación del creador: historial de pantallas efectivamente visitadas. */
 let customHistory=[];
 const customFields=['base','primaryFamily','primary','secondaryFamily','secondary','style','count'];
@@ -1431,7 +1341,6 @@ function customGoBack(){
 }
 function customSelect(page,value,label){
   const index=customFields.indexOf(page);
-  // Invalida solo las elecciones posteriores cuando se vuelve a responder.
   customFields.slice(index+1).forEach(key=>delete customAnswers[key]);
   customAnswers[page]=value;
   const isFamily=page==='primaryFamily'||page==='secondaryFamily';
@@ -1493,58 +1402,44 @@ window.addEventListener('resize',updateQuizViewport);
 window.addEventListener('orientationchange',updateQuizViewport);
 document.addEventListener('fullscreenchange',updateQuizViewport);
 window.visualViewport?.addEventListener('resize',updateQuizViewport);
-
 function customPairScore(a,b){
   if(!a||!b) return 0;
   return (CUSTOM_PAIR[a]?.[b]||CUSTOM_PAIR[b]?.[a]||0);
 }
-
 function customBaseHasTruffle(base){
   return base==='tomato_truffle' || base==='cream_truffle';
 }
-
 function customBaseScore(base,x){
   const hasTruffle=customBaseHasTruffle(base);
-
   if(hasTruffle){
     if(["Champiñones","Huevo","Parmesano","Scamorza ahumada","Ceps","Beicon","Queso de cabra","Longaniza"].includes(x)) return 4;
     if(["Atún","Piña","Salsa BBQ","Frankfurt"].includes(x)) return -8;
   }
-
   if(base==='cream' || base==='cream_truffle'){
     if(["Champiñones","Huevo","Parmesano","Beicon","Scamorza ahumada","Gorgonzola","Ceps"].includes(x)) return 3;
     if(["Atún","Piña","Salsa BBQ","Mermelada de arándanos"].includes(x)) return -4;
   }
-
   if(base==='jam'){
     if(["Brie","Gorgonzola","Queso de cabra","Scamorza ahumada","Parmesano","Jamón ibérico"].includes(x)) return 4;
     if(["Atún","Salsa BBQ","Frankfurt","Burguer 100% vacuno"].includes(x)) return -7;
   }
-
   if(base==='tomato' || base==='tomato_truffle'){
     if(["Atún","Longaniza","Jamón york","Chorizo picante","Burguer 100% vacuno","Frankfurt","Tomates cherry"].includes(x)) return 1;
   }
   return 0;
 }
-
 function customResolveBase(){
   const p=customAnswers.primary, s=customAnswers.secondary, st=customAnswers.style;
   const truffleWanted = customAnswers.base==='truffle' || [p,s].includes("Crema de trufa");
-
   if(truffleWanted){
-    // La trufa SIEMPRE va integrada en una base real:
-    // nata + trufa si el perfil es cremoso; tomate + trufa en el resto.
     if(st==='creamy' || customAnswers.base==='cream') return 'cream_truffle';
     return 'tomato_truffle';
   }
-
   if(customAnswers.base && customAnswers.base!=='auto') return customAnswers.base;
-
   if(st==='creamy') return 'cream';
   if(st==='sweet' && [p,s].some(x=>["Brie","Gorgonzola","Queso de cabra"].includes(x))) return Math.random()<.25?'jam':'none';
   return 'tomato';
 }
-
 function customJaccard(a,b){
   const A=new Set(a),B=new Set(b);
   let inter=0;
@@ -1552,20 +1447,15 @@ function customJaccard(a,b){
   const union=new Set([...A,...B]).size;
   return union?inter/union:0;
 }
-
 function customMenuSimilarity(base,toppings){
   let best={score:0,name:null};
-
   const normalizedBase =
     base==='tomato_truffle' ? 'tomato' :
     base==='cream_truffle' ? 'cream' :
     base;
-
-  // Para comparar con la carta, la trufa de base se añade solo a efectos de similitud.
   const similarityToppings = customBaseHasTruffle(base)
     ? [...toppings,"Crema de trufa"]
     : toppings;
-
   CUSTOM_MENU.forEach(p=>{
     const baseScore=p.b===normalizedBase?1:0;
     const top=customJaccard(similarityToppings,p.t);
@@ -1576,12 +1466,9 @@ function customMenuSimilarity(base,toppings){
 }
 function customIngredientScore(x,current,base,style,variant){
   let score=0;
-
   current.forEach(y=>score+=customPairScore(x,y)*1.5);
   if((CUSTOM_STYLE[style]||[]).includes(x)) score+=8;
   score+=customBaseScore(base,x);
-
-  // Favorecer variedad entre propuestas.
   const variantBoost=[
     ["Champiñones","Parmesano","Tomates cherry","Provolone"],
     ["Ceps","Scamorza ahumada","Huevo","Rúcula"],
@@ -1589,46 +1476,43 @@ function customIngredientScore(x,current,base,style,variant){
     ["Aceite picante","Gorgonzola","Alcachofas","Olivas negras"]
   ][variant%4];
   if(variantBoost.includes(x)) score+=4;
-
-  // Penalizar demasiados ingredientes de la misma familia.
   const famOf=(z)=>Object.keys(CUSTOM_FAMILIES).find(k=>CUSTOM_FAMILIES[k].items.includes(z));
   const xf=famOf(x);
   const same=current.filter(y=>famOf(y)===xf).length;
   if(same>=2) score-=5;
-
-  // Reglas fuertes de equilibrio.
   if(current.includes("Atún") && ["Miel","Salsa BBQ","Burguer 100% vacuno","Sobrasada"].includes(x)) score-=15;
   if(current.includes("Burguer 100% vacuno") && ["Atún","Miel","Piña"].includes(x)) score-=12;
   if((x==="Atún" && current.some(y=>["Pulled pork"].includes(y))) || (current.includes("Atún") && ["Pulled pork"].includes(x))) score-=15;
     if(current.includes("Mermelada de arándanos") && ["Atún","Frankfurt","Salsa BBQ"].includes(x)) score-=20;
-
   return score;
 }
-
 function customAutoPick(family,exclude=[]){
   let pool=family && family!=='any' ? CUSTOM_FAMILIES[family].items : customAllIngredients();
   pool=pool.filter(x=>!exclude.includes(x));
   return pool[Math.floor(Math.random()*pool.length)]||null;
 }
-
+const CUSTOM_PREMIUM=new Set(['Burguer 100% vacuno','Jamón ibérico']);
+const CUSTOM_ONE_EURO=new Set(['Cebolla','Cebolla caramelizada','Tomates cherry','Alcachofas','Olivas negras','Rúcula','Albahaca fresca','Jalapeños','Tomate deshidratado','Huevo','Miel','Salsa BBQ']);
+function customPrice(base,toppings){
+  return 9+(customBaseHasTruffle(base)?2:0)+toppings.reduce((sum,x)=>sum+(CUSTOM_PREMIUM.has(x)?4:CUSTOM_ONE_EURO.has(x)?1:2),0);
+}
+function customPriceLimit(toppings){return toppings.some(x=>CUSTOM_PREMIUM.has(x))?22:20;}
+function customWithinBudget(base,toppings){return customPrice(base,toppings)<=customPriceLimit(toppings);}
 function customBuildOne(variant,usedSignatures,forcedBase=null){
   const base=forcedBase||customResolveBase();
   const target=Math.max(3,Math.min(6,Number(customAnswers.count)||4));
   const forbidden=new Set(["Crema de trufa","Aceite picante"]);
   let chosen=[];
-
   let primary=customAnswers.primary;
   if(forbidden.has(primary)) primary=null;
   if(!primary) primary=customAutoPick(customAnswers.primaryFamily,["Crema de trufa","Aceite picante"]);
   if(primary && !forbidden.has(primary)) chosen.push(primary);
-
   let secondary=customAnswers.secondary;
   if(forbidden.has(secondary)) secondary=null;
   if(!secondary){
     let pool=customAnswers.secondaryFamily && customAnswers.secondaryFamily!=='any'
       ? CUSTOM_FAMILIES[customAnswers.secondaryFamily].items
       : customAllIngredients();
-
     pool=pool.filter(x=>x!==primary && !forbidden.has(x));
     pool.sort((a,b)=>
       customIngredientScore(b,chosen,base,customAnswers.style,variant)
@@ -1636,36 +1520,25 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
     );
     secondary=pool[variant%Math.max(1,Math.min(4,pool.length))]||pool[0];
   }
-  if(secondary && secondary!==primary && !forbidden.has(secondary)) chosen.push(secondary);
-
+  if(secondary && secondary!==primary && !forbidden.has(secondary) && customWithinBudget(base,[...chosen,secondary])) chosen.push(secondary);
   const all=customAllIngredients().filter(x=>!forbidden.has(x));
-
-  // En estilo picante alternamos:
-  // variantes 0/2: intentamos que el picante sea chorizo;
-  // variantes 1/3: dejamos el picante como aceite casero opcional.
   const spicyStyle=customAnswers.style==='spicy';
   const preferChorizo=spicyStyle && variant%2===0;
-
   if(preferChorizo && !chosen.some(x=>["Chorizo picante","Jalapeños"].includes(x)) && chosen.length<target){
-    // Solo lo añadimos si no contradice una combinación claramente mala.
     const spicyChoices=["Chorizo picante","Jalapeños"].sort((a,b)=>customIngredientScore(b,chosen,base,'spicy',variant)-customIngredientScore(a,chosen,base,'spicy',variant));
     const spicyPick=spicyChoices[0];
-    if(customIngredientScore(spicyPick,chosen,base,'spicy',variant)>-5) chosen.push(spicyPick);
+    if(customIngredientScore(spicyPick,chosen,base,'spicy',variant)>-5 && customWithinBudget(base,[...chosen,spicyPick])) chosen.push(spicyPick);
   }
-
   while(chosen.length<target){
     const ranked=all
-      .filter(x=>!chosen.includes(x))
+      .filter(x=>!chosen.includes(x) && customWithinBudget(base,[...chosen,x]))
       .map(x=>({x,s:customIngredientScore(x,chosen,base,customAnswers.style,variant)}))
       .sort((a,b)=>b.s-a.s);
-
     const window=ranked.slice(0,Math.min(8,ranked.length));
     const pick=window[(variant*2+chosen.length)%Math.max(1,Math.min(5,window.length))] || window[0];
     if(!pick) break;
     chosen.push(pick.x);
   }
-
-  // Si se parece demasiado a una pizza de carta, sustituimos ingredientes no fijados.
   let sim=customMenuSimilarity(base,chosen);
   let attempts=0;
   while(sim.score>=0.76 && attempts<10){
@@ -1674,51 +1547,38 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
       [customAnswers.primary,customAnswers.secondary]
         .filter(x=>x && !forbidden.has(x))
     );
-
     let idxToReplace=-1;
     for(let i=chosen.length-1;i>=0;i--){
       if(!protectedSet.has(chosen[i])){ idxToReplace=i; break; }
     }
     if(idxToReplace<0) break;
-
     const currentWithout=chosen.filter((_,i)=>i!==idxToReplace);
     const alternatives=all
-      .filter(x=>!chosen.includes(x))
+      .filter(x=>!chosen.includes(x) && customWithinBudget(base,[...currentWithout,x]))
       .map(x=>({x,s:customIngredientScore(x,currentWithout,base,customAnswers.style,variant+attempts)}))
       .sort((a,b)=>b.s-a.s);
-
     if(!alternatives.length) break;
     chosen[idxToReplace]=alternatives[(attempts-1)%Math.min(6,alternatives.length)].x;
     sim=customMenuSimilarity(base,chosen);
   }
-
-  // GARANTÍA DE UNICIDAD:
-  // si la combinación ya existe, probamos de forma sistemática sustituciones
-  // hasta obtener una firma que no esté usada.
   const protectedSet=new Set(
     [customAnswers.primary,customAnswers.secondary]
       .filter(x=>x && !forbidden.has(x))
   );
-
   const signatureOf=(arr)=>base+"|"+[...arr].sort().join("|");
   let signature=signatureOf(chosen);
   let uniquenessAttempts=0;
-
   while(usedSignatures.has(signature) && uniquenessAttempts<120){
     uniquenessAttempts++;
-
     const replaceable=[];
     chosen.forEach((x,i)=>{
       if(!protectedSet.has(x)) replaceable.push(i);
     });
-
     if(!replaceable.length) break;
-
     const slot=replaceable[(uniquenessAttempts-1)%replaceable.length];
     const currentWithout=chosen.filter((_,i)=>i!==slot);
-
     const candidates=all
-      .filter(x=>!currentWithout.includes(x))
+      .filter(x=>!currentWithout.includes(x) && customWithinBudget(base,[...currentWithout,x]))
       .map(x=>({
         x,
         s:customIngredientScore(
@@ -1727,23 +1587,16 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
         )
       }))
       .sort((a,b)=>b.s-a.s);
-
     if(!candidates.length) break;
-
-    // Recorremos candidatos distintos, no siempre el primero.
     const candidate=candidates[(uniquenessAttempts-1)%candidates.length];
     chosen[slot]=candidate.x;
     signature=signatureOf(chosen);
   }
-
-  // Salvaguarda extrema: si aún coincidiera, construimos una variante
-  // recorriendo combinaciones de un ingrediente libre hasta encontrar una única.
   if(usedSignatures.has(signature)){
     const replaceable=[];
     chosen.forEach((x,i)=>{
       if(!protectedSet.has(x)) replaceable.push(i);
     });
-
     outer:
     for(const slot of replaceable){
       const currentWithout=chosen.filter((_,i)=>i!==slot);
@@ -1752,7 +1605,7 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
         const test=[...currentWithout];
         test.splice(slot,0,candidate);
         const testSig=signatureOf(test);
-        if(!usedSignatures.has(testSig)){
+        if(!usedSignatures.has(testSig) && customWithinBudget(base,test)){
           chosen=test;
           signature=testSig;
           break outer;
@@ -1760,11 +1613,19 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
       }
     }
   }
-
+  if(usedSignatures.has(signature)){
+    const fixed=[...protectedSet].filter(x=>all.includes(x));
+    const ranked=all.filter(x=>!fixed.includes(x)).sort((a,b)=>customIngredientScore(b,fixed,base,customAnswers.style,variant)-customIngredientScore(a,fixed,base,customAnswers.style,variant));
+    outer: for(const a of ranked) for(const b of ranked){
+      const test=[...new Set([...fixed,a,b])];
+      if(test.length<3 || test.length>target || !customWithinBudget(base,test)) continue;
+      const sig=signatureOf(test);
+      if(!usedSignatures.has(sig)){chosen=test;signature=sig;break outer;}
+    }
+  }
+  if(!customWithinBudget(base,chosen)) throw new Error('Propuesta fuera de presupuesto');
   usedSignatures.add(signature);
-
   const optionalSpicyOil = spicyStyle && !chosen.some(x=>["Chorizo picante","Jalapeños"].includes(x));
-
   return {
     base,
     toppings:chosen,
@@ -1772,12 +1633,10 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
     similarity:customMenuSimilarity(base,chosen)
   };
 }
-
 function customPizzaName(p,index){
   const t=p.toppings;
   const has=(x)=>t.includes(x);
   const hasTruffleBase=customBaseHasTruffle(p.base);
-
   const rules=[
     [has("Pulled pork")&&has("Jalapeños"),["La BBQ Brava","La Pulled Picante","La Brasa Mexicana","La Pork de Fuego"]],
     [has("Pulled pork"),["La Pulled de la Casa","La Pork Dorada","La Brasa Americana","La Pulled Especial"]],
@@ -1799,18 +1658,14 @@ function customPizzaName(p,index){
     [has("Huevo")&&has("Beicon"),["La Cremosa de Beicon","La Huevo Crujiente","La Bacon Cream","La Golosa"]],
     [has("Rúcula")&&has("Tomates cherry"),["La Fresca Roja","La Verde Cherry","La Jardín Italiano","La Fresca Monzón"]]
   ];
-
   for(const [ok,names] of rules){
     if(ok) return names[index%names.length];
   }
-
-  // Nombre de respaldo ligado al ingrediente protagonista.
   const main=t[0]||"Pizza";
   const clean=customOrderName(main).replace("Burguer 100% vacuno","Burger").replace("Crema de trufa","Trufa");
   const endings=["Especial","Dorada","Brava","de la Casa"];
   return `La ${clean} ${endings[index%endings.length]}`;
 }
-
 function customBaseLabel(base){
   return {
     tomato:"Base de tomate",
@@ -1833,7 +1688,6 @@ function customWhy(p){
   }[s]||"La combinación busca equilibrio entre los ingredientes.";
   return styleText;
 }
-
 function customCard(p,index){
   const name=customPizzaName(p,index);
   const spicyOptional=p.optionalSpicyOil
@@ -1843,7 +1697,7 @@ function customCard(p,index){
   return `<div class="pizza" style="margin-top:12px">
     <div class="pizza-order-row">
       <div><div class="pg-mini">PIZZA ${index+1} DE 4</div>
-      <h3 style="margin:5px 0 8px">${name}</h3></div>
+      <h3 style="margin:5px 0 8px">${name}</h3><div style="font-size:clamp(18px,3vw,30px);font-weight:800;color:#ffdd9e">${customPrice(p.base,p.toppings).toFixed(2).replace('.',',')} €</div></div>
       <a class="pizza-order-link" data-custom-order="${index}" href="${customOrderHref(p).replace(/&/g,'&amp;')}">Añadir al pedido</a>
     </div>
     <div><b>${customBaseLabel(p.base)}</b></div>
@@ -1851,33 +1705,24 @@ function customCard(p,index){
     ${spicyOptional}
   </div>`;
 }
-
 function buildCustomRecommendations(){
   document.body.classList.add('custom-flow','custom-result');
   screen.scrollTop=0;
   step.textContent='Tus pizzas';
   fill.style.width='100%';
-
   const used=new Set();
   const proposals=[];
-
   const truffleWanted =
     customAnswers.base==='truffle'
     || customAnswers.primary==='Crema de trufa'
     || customAnswers.secondary==='Crema de trufa';
-
   for(let i=0;i<4;i++){
-    // Si han pedido trufa: 2 propuestas con nata+trufa y 2 con tomate+trufa.
     const forcedBase = truffleWanted
       ? (i<2 ? 'cream_truffle' : 'tomato_truffle')
       : null;
-
     let proposal=customBuildOne(i,used,forcedBase);
-
-    // Doble comprobación: nunca dos tarjetas con la misma base + mismos ingredientes.
     let sig=proposal.base+"|"+[...proposal.toppings].sort().join("|");
     let safety=0;
-
     while(
       proposals.some(p=>p.base+"|"+[...p.toppings].sort().join("|")===sig)
       && safety<30
@@ -1886,30 +1731,24 @@ function buildCustomRecommendations(){
       proposal=customBuildOne(i+safety*7,used,forcedBase);
       sig=proposal.base+"|"+[...proposal.toppings].sort().join("|");
     }
-
     proposals.push(proposal);
   }
-
   screen.innerHTML=`<div class="pg-mini">CREADAS PARA TI</div>
-    <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div>
+    <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div><p class="muted">Precios con masa normal. Hasta 20 € (22 € si lleva burguer o jamón ibérico).</p>
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
-
   proposals.forEach((p,i)=>{
     const link=screen.querySelector('[data-custom-order="'+i+'"]');
     const oil=screen.querySelector('[data-custom-oil="'+i+'"]');
     if(oil) oil.addEventListener('change',()=>{link.href=customOrderHref(p,oil.checked);});
     link.addEventListener('click',()=>trackEvent('clic_anadir_pedido',{origen:'creador_pizza'}));
   });
-
   screen.appendChild(btn('Volver a probar',startCustomPizza,true));
-
   const order=document.createElement('a');
   order.href=ORDER_SITE;order.target='_blank';order.rel='noopener noreferrer';order.className='primary';
   order.style.display='flex';order.style.width='100%';order.style.boxSizing='border-box';order.style.alignItems='center';order.style.justifyContent='center';
   order.style.textAlign='center';order.style.textDecoration='none';order.style.marginTop='10px';
   order.innerHTML='<span><strong>www.lapizzeriamonzon.com</strong></span>';
   order.addEventListener('click',()=>trackEvent('order_web_click',{origen:'creador_pizza'}));screen.appendChild(order);
-
   const customReview=document.createElement('a');
   customReview.href='https://g.page/r/CRaHslLjK1-MEBE/review';
   customReview.target='_blank';
@@ -1928,7 +1767,6 @@ function buildCustomRecommendations(){
   customReview.innerHTML='<span>Déjanos una reseña en Google</span><span style="font-size:24px;letter-spacing:4px;line-height:1">⭐⭐⭐⭐⭐</span>';
   customReview.addEventListener('click',()=>trackEvent('clic_resena_google',{origen:'creador_pizza'}));
   screen.appendChild(customReview);
-
   trackEvent('creador_pizza_completado',{
     flujo:'creador_pizza',
     duracion_segundos:analyticsSecondsSince(customQuizStartedAt),
@@ -1940,9 +1778,7 @@ function buildCustomRecommendations(){
     style:String(customAnswers.style||'balanced'),
     cantidad_ingredientes:String(customAnswers.count||'')
   });
-
   screen.scrollTop=0; window.scrollTo(0,0);
-  // Mantener evento histórico, sin enviar nombres de las pizzas generadas.
   trackEvent('custom_pizza_complete',{
     primary:customAnswers.primary||'auto',
     secondary:customAnswers.secondary||'auto',
@@ -1950,10 +1786,8 @@ function buildCustomRecommendations(){
     count:String(customAnswers.count||'')
   });
 }
-
 /* ===== MAIN HOME + 6 PROFESSIONAL PIZZA GAMES ===== */
 const originalQuizRender = render;
-
 function pgSetTop(sub, stepText='', pct=0){
   step.textContent=stepText;
   fill.style.width=pct+'%';
@@ -1977,7 +1811,6 @@ function pgFeedback(title,text,good,nextLabel,nextFn){
   screen.appendChild(pgBtn(nextLabel,nextFn,'primary'));
 }
 function showMainHome(){ showLandingPage(); }
-
 const PG_PRICES={
   "Margarita":9,"Jamón":10,"Beicon":10,"Regina":10.5,"Tropical":10.5,"Sofía":11,"Vegetariana":11,
   "Americana":12,"4 Quesos":12,"Barbacoa":12,"Carbonara":12,"4 Stagioni":12,
@@ -1985,14 +1818,12 @@ const PG_PRICES={
   "Burguer":13.5,"Ibérica":13.5,"Bianca":13.5,"Tartufata":13.5,
   "Sette Formaggi":14.5,"Inferno":14.5,"Toscana":14.5,"Suprema":15.5
 };
-
 const PG_REAL_ING=[
  "Tomate","Mozzarella","Beicon","Jamón york","Huevo","Provolone","Gorgonzola","Parmesano","Frankfurt","Salsa BBQ",
  "Carbonara","Albahaca fresca","Champiñones","Piña","Atún","Cebolla","Olivas negras","Alcachofas","Longaniza","Ceps",
  "Queso de cabra","Chorizo picante","Scamorza ahumada","Crema de trufa","Cebolla caramelizada","Tomates cherry",
  "Burguer 100% vacuno","Queso manchego","Jamón ibérico","Rúcula"
 ];
-
 const PG_PIZZA_INGS={
  "Americana":["Tomate","Mozzarella","Beicon","Jamón york","Huevo"],
  "4 Quesos":["Tomate","Mozzarella","Provolone","Gorgonzola","Parmesano"],
@@ -2020,7 +1851,6 @@ const PG_PIZZA_INGS={
  "Sette Formaggi":["Tomate","Mozzarella","Provolone","Gorgonzola","Queso de cabra","Scamorza ahumada","Parmesano"],
  "Inferno":["Tomate","Mozzarella","Chorizo picante","Longaniza","Gorgonzola","Tomates cherry","Cebolla caramelizada"]
 };
-
 let pgGlobalScore=0;
 function pgAddScore(v,eventName='pizza_game_points'){
   const n=Math.max(0,Math.round(v||0)); pgGlobalScore+=n;
@@ -2061,7 +1891,6 @@ function pgEnd(title,score,max,detail=''){
   <h2>${rank}</h2><p class="muted">${detail}</p></div>`;
   screen.appendChild(pgBtn('Volver a Pizza Games',showGamesMenu,'primary'));
 }
-
 /* 1 · PIZZA O CRIMEN */
 function pizzaOCrimen(){
   trackEvent('pizza_crime_start');
@@ -2094,7 +1923,6 @@ function pizzaOCrimen(){
     });
   } round();
 }
-
 /* 2 · CREA LA PIZZA PERFECTA */
 function creaPizzaPerfecta(){
   trackEvent('pizza_creator_start');
@@ -2141,7 +1969,6 @@ function creaPizzaPerfecta(){
     pgAddScore(score,'pizza_creator_complete');
   };
 }
-
 /* 3 · CLIENTE IMPOSIBLE */
 function clienteImposible(){
   trackEvent('client_impossible_start');
@@ -2165,7 +1992,6 @@ function clienteImposible(){
     })));
   } round();
 }
-
 /* 4 · DUELO PIZZAIOLO */
 function dueloPizzaiolo(){
   trackEvent('pizza_duel_start');
@@ -2194,7 +2020,6 @@ function dueloPizzaiolo(){
     });
   } round();
 }
-
 /* 5 · RULETA DEL CAOS */
 function ruletaCaos(){
   trackEvent('chaos_wheel_start');
@@ -2222,7 +2047,6 @@ function ruletaCaos(){
     })));
   } round();
 }
-
 /* 6 · SUPERVIVENCIA PIZZAIOLO */
 function supervivenciaPizzaiolo(){
   trackEvent('survival_start');
@@ -2267,15 +2091,12 @@ function supervivenciaPizzaiolo(){
   } round();
 }
 
-
 /* ===== MODO KIOSCO · REINICIO POR INACTIVIDAD ===== */
 const KIOSK_IDLE_MS=60000;
 let kioskIdleTimer=null;
-
 function kioskGoHome(){
   showLandingPage();
 }
-
 function resetKioskIdleTimer(){
   if(kioskIdleTimer) clearTimeout(kioskIdleTimer);
   kioskIdleTimer=setTimeout(()=>{
@@ -2284,14 +2105,25 @@ function resetKioskIdleTimer(){
     resetKioskIdleTimer();
   },KIOSK_IDLE_MS);
 }
-
 ['pointerdown','touchstart','click','keydown'].forEach(evt=>{
   document.addEventListener(evt,resetKioskIdleTimer,{passive:true});
 });
-
 function goHomeNow(e){
   if(e){
     try{e.preventDefault();}catch(_){}
     try{e.stopPropagation();}catch(_){}
   }
-  trackEvent('c
+  trackEvent('clic_boton_portada');
+  kioskGoHome();
+  resetKioskIdleTimer();
+  return false;
+}
+const kioskHomeBtn=document.getElementById('kioskHomeBtn');
+if(kioskHomeBtn){
+  kioskHomeBtn.addEventListener('touchend',goHomeNow,{passive:false});
+}
+updateQuizViewport();
+showLandingPage();
+resetKioskIdleTimer();
+</script>
+</body></html>
