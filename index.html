@@ -1517,11 +1517,19 @@ function customWithinBudget(base,toppings){return customPrice(base,toppings)<=cu
 function customBuildOne(variant,usedSignatures,forcedBase=null){
   const base=forcedBase||customResolveBase();
   const target=Math.max(3,Math.min(6,Number(customAnswers.count)||4));
+  const spicyStyle=customAnswers.style==='spicy';
   const forbidden=new Set(["Crema de trufa","Aceite picante"]);
+  // El picante solo se incorpora automáticamente si se elige ese estilo.
+  const explicitIngredients=[customAnswers.primary,customAnswers.secondary];
+  if(!spicyStyle){
+    for(const ingredient of ["Jalapeños","Chorizo picante"]){
+      if(!explicitIngredients.includes(ingredient)) forbidden.add(ingredient);
+    }
+  }
   let chosen=[];
   let primary=customAnswers.primary;
   if(forbidden.has(primary)) primary=null;
-  if(!primary) primary=customAutoPick(customAnswers.primaryFamily,["Crema de trufa","Aceite picante"]);
+  if(!primary) primary=customAutoPick(customAnswers.primaryFamily,[...forbidden]);
   if(primary && !forbidden.has(primary)) chosen.push(primary);
   let secondary=customAnswers.secondary;
   if(forbidden.has(secondary)) secondary=null;
@@ -1538,7 +1546,6 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
   }
   if(secondary && secondary!==primary && !forbidden.has(secondary) && customWithinBudget(base,[...chosen,secondary])) chosen.push(secondary);
   const all=customAllIngredients().filter(x=>!forbidden.has(x));
-  const spicyStyle=customAnswers.style==='spicy';
   const preferChorizo=spicyStyle && variant%2===0;
   if(preferChorizo && !chosen.some(x=>["Chorizo picante","Jalapeños"].includes(x)) && chosen.length<target){
     const spicyChoices=["Chorizo picante","Jalapeños"].sort((a,b)=>customIngredientScore(b,chosen,base,'spicy',variant)-customIngredientScore(a,chosen,base,'spicy',variant));
