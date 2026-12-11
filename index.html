@@ -1648,7 +1648,7 @@ function customBuildOne(variant,usedSignatures,forcedBase=null){
   }
   if(!customWithinBudget(base,chosen)) throw new Error('Propuesta fuera de presupuesto');
   usedSignatures.add(signature);
-  const optionalSpicyOil = spicyStyle && !chosen.some(x=>["Chorizo picante","Jalapeños"].includes(x));
+  const optionalSpicyOil = spicyStyle;
   return {
     base,
     toppings:chosen,
@@ -1757,7 +1757,7 @@ function buildCustomRecommendations(){
     proposals.push(proposal);
   }
   screen.innerHTML=`<div class="pg-mini">CREADAS PARA TI</div>
-    <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div><p class="muted">Precios con masa normal. Hasta 20 € (22 € si lleva burguer o jamón ibérico).</p>
+    <div class="pg-title">🍕 Hemos diseñado 4 pizzas</div><p class="muted">Precios con masa normal. Masa sin gluten: +2,50 €.</p>
     ${proposals.map((p,i)=>customCard(p,i)).join('')}`;
   proposals.forEach((p,i)=>{
     const link=screen.querySelector('[data-custom-order="'+i+'"]');
